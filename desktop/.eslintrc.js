@@ -11,11 +11,12 @@ module.exports = {
     'plugin:react-hooks/recommended',
     'prettier',
   ],
-  ignorePatterns: ['dist', '.eslintrc.js', 'node_modules'],
+  ignorePatterns: ['dist', '.eslintrc.js', 'node_modules', 'legacy'],
   parser: '@typescript-eslint/parser',
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
+    ecmaFeatures: { jsx: true },
   },
   plugins: ['@typescript-eslint', 'react-refresh'],
   rules: {
@@ -25,25 +26,16 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['src/presentation/**/*', 'src/domain/**/*'],
+      // Ekranlar Tauri IPC'ye doğrudan erişemez — tek giriş services/ipc (§6.4)
+      files: ['src/screens/**/*', 'src/stores/**/*'],
       rules: {
         'no-restricted-imports': [
           'error',
           {
-            paths: [
-              {
-                name: '@tauri-apps/api',
-                message: 'Absolute Isolation Rule: Presentation and Domain layers must never directly access Tauri IPC commands.',
-              },
-              {
-                name: '@tauri-apps/api/core',
-                message: 'Absolute Isolation Rule: Presentation and Domain layers must never directly access Tauri IPC commands.',
-              },
-            ],
             patterns: [
               {
                 group: ['@tauri-apps/*', '@tauri-apps/**/*'],
-                message: 'Absolute Isolation Rule: Presentation and Domain layers must never directly access Tauri IPC commands.',
+                message: 'Katman izolasyonu: Tauri API yalnız services katmanından çağrılır.',
               },
             ],
           },
@@ -51,7 +43,24 @@ module.exports = {
       },
     },
     {
-      files: ['tests/**/*', '**/*.test.ts', '**/*.test.tsx'],
+      // Ham Tailwind yasağı (§6.4): ekranda arbitrary renk/gradient yok, design-system kullan
+      files: ['src/screens/**/*.tsx'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: "JSXAttribute[name.name='className'] Literal[value=/(bg|text|border|from|to|via|shadow|ring)-\\[|bg-gradient/]",
+            message: 'Ham Tailwind yasağı: renk/gradient utility yerine design-system bileşenlerini kullan (§3.2, §6.4).',
+          },
+          {
+            selector: "JSXAttribute[name.name='className'] Literal[value=/\\b(bg|text|border)-(white|black|gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d/]",
+            message: 'Ham Tailwind renk sınıfı yasağı: design-system token renklerini kullan (§3.2, §6.4).',
+          },
+        ],
+      },
+    },
+    {
+      files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts'],
       rules: {
         '@typescript-eslint/no-explicit-any': 'off',
       },

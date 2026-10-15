@@ -19,12 +19,14 @@
     "types": ["vitest/globals"],
     "baseUrl": ".",
     "paths": {
-      "@core/*": ["src/core/*"],
-      "@domain/*": ["src/domain/*"],
-      "@data/*": ["src/data/*"],
-      "@presentation/*": ["src/presentation/*"],
-      "@tests/*": ["tests/*"]
+      "@app/*": ["src/app/*"],
+      "@design-system/*": ["src/design-system/*"],
+      "@design-system": ["src/design-system/index.ts"],
+      "@screens/*": ["src/screens/*"],
+      "@stores/*": ["src/stores/*"],
+      "@services/*": ["src/services/*"],
+      "@lib/*": ["src/lib/*"]
     }
   },
-  "include": ["src", "tests"]
+  "include": ["src"]
 }

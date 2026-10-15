@@ -1,29 +1,32 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@core': path.resolve(__dirname, './src/core'),
-      '@domain': path.resolve(__dirname, './src/domain'),
-      '@data': path.resolve(__dirname, './src/data'),
-      '@presentation': path.resolve(__dirname, './src/presentation'),
-      '@tests': path.resolve(__dirname, './tests'),
+      '@app': path.resolve(__dirname, './src/app'),
+      '@design-system': path.resolve(__dirname, './src/design-system'),
+      '@screens': path.resolve(__dirname, './src/screens'),
+      '@stores': path.resolve(__dirname, './src/stores'),
+      '@services': path.resolve(__dirname, './src/services'),
+      '@lib': path.resolve(__dirname, './src/lib'),
     },
-  },
-  test: {
-    globals: true,
-    include: ['tests/**/*.{test,spec}.{js,ts,jsx,tsx}'],
-    exclude: ['**/tests/e2e-playwright/**', '**/e2e-playwright/**', '**/node_modules/**'],
   },
   clearScreen: false,
   server: {
     port: 1420,
     strictPort: true,
     watch: {
-      ignored: ["**/src-tauri/target/**", "**/backend/target/**"],
+      ignored: ['**/src-tauri/target/**', '**/backend/target/**', '**/legacy/**'],
     },
   },
+  test: {
+    globals: true,
+    include: ['src/**/*.{test,spec}.{js,ts,jsx,tsx}'],
+    exclude: ['**/node_modules/**', '**/legacy/**'],
+  },
 });
+

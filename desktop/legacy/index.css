@@ -1,0 +1,363 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── KASAM360 Design-System Token Katmanı ──────────────────────────── */
+/* AGENTS.md §4.2/4.3/4.6/4.7 — renk, cam, ambiyans, tipografi token'ları. */
+@layer design-tokens {
+  :root {
+    /* Dark mode Apple system colors (AGENTS.md §4.2) */
+    --bg-base:        #0B0C0E;
+    --bg-surface:     #16171A;
+    --bg-elevated:    #1F2024;
+    --border:         #26272B;
+    --border-strong:  #34353A;
+    --text-primary:   #F5F5F7;
+    --text-secondary: rgba(245, 245, 247, 0.64);
+    --text-tertiary:  rgba(245, 245, 247, 0.40);
+    --text-quaternary:rgba(245, 245, 247, 0.24);
+    --brand:          #0A84FF;
+    --brand-hover:    #409CFF;
+    --success:        #30D158;
+    --warning:        #FF9F0A;
+    --danger:         #FF453A;
+    --info:           #64D2FF;
+    --purple:         #BF5AF2;
+    --pink:           #FF375F;
+    --yellow:         #FFD60A;
+
+    /* Cam katmanları — dark (AGENTS.md §4.3) */
+    --glass-thin:    rgba(255, 255, 255, 0.03);
+    --glass-regular: rgba(255, 255, 255, 0.05);
+    --glass-thick:   rgba(255, 255, 255, 0.08);
+    --glass-heavy:   rgba(22, 23, 26, 0.68);
+    --glass-ultra:   rgba(31, 32, 36, 0.85);
+
+    /* Animasyon süresi (AGENTS.md §4.7) */
+    --duration-fast: 100ms;
+    --duration-base: 150ms;
+    --duration-slow: 250ms;
+    --duration-slower: 400ms;
+    --ease-default: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-snappy:  cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .light {
+    /* Light mode Apple system colors (AGENTS.md §4.2) */
+    --bg-base:        #FAFAFA;
+    --bg-surface:     #FFFFFF;
+    --bg-elevated:    #F5F5F7;
+    --border:         #E5E5EA;
+    --border-strong:  #D1D1D6;
+    --text-primary:   #0A0B0F;
+    --text-secondary: rgba(10, 11, 15, 0.64);
+    --text-tertiary:  rgba(10, 11, 15, 0.40);
+    --text-quaternary:rgba(10, 11, 15, 0.24);
+    --brand:          #007AFF;
+    --brand-hover:    #0066CC;
+    --success:        #34C759;
+    --warning:        #FF9500;
+    --danger:         #FF3B30;
+    --info:           #32ADE6;
+    --purple:         #AF52DE;
+    --pink:           #FF2D55;
+    --yellow:         #FFCC00;
+
+    /* Cam katmanları — light (AGENTS.md §4.3) */
+    --glass-thin:    rgba(255, 255, 255, 0.40);
+    --glass-regular: rgba(255, 255, 255, 0.60);
+    --glass-thick:   rgba(255, 255, 255, 0.75);
+    --glass-heavy:   rgba(255, 255, 255, 0.85);
+    --glass-ultra:   rgba(255, 255, 255, 0.92);
+  }
+
+  /* ── Zorunlu ambiyans: 2 radyal blob (AGENTS.md §4.6) ──────────────── */
+  /* "Ambiyans olmadan cam görünmez" — her ekranın arkasında blob olmalı. */
+  .dark,
+  [data-theme='dark'] {
+    background: var(--bg-base);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 0%,
+        rgba(10, 132, 255, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%,
+        rgba(191, 90, 242, 0.06), transparent 60%);
+  }
+
+  .light,
+  [data-theme='light'] {
+    background: var(--bg-base);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 0%,
+        rgba(0, 122, 255, 0.05), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%,
+        rgba(175, 82, 222, 0.04), transparent 60%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dark, [data-theme='dark'], .light, [data-theme='light'] {
+      /* Ambiyans statik; animasyonlu arka plan kapalı */
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: #f5f5f7;
+    --foreground: #1d1d1f;
+    --card: rgba(255, 255, 255, 0.72);
+    --card-foreground: #1d1d1f;
+    --popover: rgba(255, 255, 255, 0.9);
+    --popover-foreground: #1d1d1f;
+    --primary: #007aff;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(0, 0, 0, 0.05);
+    --secondary-foreground: #1d1d1f;
+    --muted: rgba(0, 0, 0, 0.05);
+    --muted-foreground: #6e6e73;
+    --accent: rgba(0, 122, 255, 0.1);
+    --accent-foreground: #007aff;
+    --destructive: #ff3b30;
+    --border: rgba(0, 0, 0, 0.08);
+    --input: rgba(0, 0, 0, 0.05);
+    --ring: #007aff;
+    --radius: 0.875rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    /* Anlamsal Operasyonel Durum Renkleri */
+    --status-available: #34c759;
+    --status-occupied: #ff3b30;
+    --status-reserved: #5856d6;
+    --status-preparing: #ff9500;
+    --status-ready: #34c759;
+    --status-danger: #ff3b30;
+    --status-locked: #af52de;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: #060609;
+    --foreground: #f5f5f7;
+    --card: rgba(255, 255, 255, 0.035);
+    --card-foreground: #f5f5f7;
+    --popover: rgba(18, 18, 22, 0.88);
+    --popover-foreground: #f5f5f7;
+    --primary: #007aff;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(255, 255, 255, 0.05);
+    --secondary-foreground: #f5f5f7;
+    --muted: rgba(255, 255, 255, 0.04);
+    --muted-foreground: #86868b;
+    --accent: rgba(0, 122, 255, 0.15);
+    --accent-foreground: #007aff;
+    --destructive: #ff3b30;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.05);
+    --ring: #007aff;
+    /* Anlamsal Operasyonel Durum Renkleri */
+    --status-available: #34c759;
+    --status-occupied: #ff3b30;
+    --status-reserved: #5856d6;
+    --status-preparing: #ff9500;
+    --status-ready: #34c759;
+    --status-danger: #ff3b30;
+    --status-locked: #af52de;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* Dokunmatik ve masaüstü için zarif Apple tarzı kaydırma çubuğu */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(120, 120, 128, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(120, 120, 128, 0.4);
+  }
+
+  body {
+    @apply bg-background text-foreground transition-colors duration-200;
+    /* Ambiyans blob'ları body üzerinde de etkin olsun (AGENTS.md §4.6) */
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 0%,
+        rgba(10, 132, 255, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%,
+        rgba(191, 90, 242, 0.06), transparent 60%);
+  }
+
+  .light body {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 0%,
+        rgba(0, 122, 255, 0.05), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%,
+        rgba(175, 82, 222, 0.04), transparent 60%);
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  /* Yatay kaydırma çubuğunu gizleme */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Eski makinelerde bile 60 FPS akıcılık sağlayan GPU hızlandırma */
+  .gpu-accelerated {
+    transform: translate3d(0, 0, 0);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  /* Apple iOS Gerçek Sıvı Cam Efekti (Liquid Frosted Glass) */
+  .apple-glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .apple-glass {
+    background: rgba(255, 255, 255, 0.035);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .apple-specular {
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .apple-ambient-glow {
+    background: radial-gradient(circle at 50% 0%, rgba(0, 122, 255, 0.06), transparent 70%);
+  }
+
+  /* Spatial View Transitions: 150ms slide + cross-fade */
+  .spatial-transition {
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out;
+  }
+
+  /* ── KASAM360 Tipografi tokenları (AGENTS.md §4.7) ─────────────────── */
+  .text-title-1    { font-size: 28px;  font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .text-title-2    { font-size: 22px;  font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;  }
+  .text-headline   { font-size: 17px;  font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .text-body       { font-size: 17px;  font-weight: 400; letter-spacing: -0.01em; line-height: 1.4;  }
+  .text-callout    { font-size: 16px;  font-weight: 400; letter-spacing: 0;      line-height: 1.35; }
+  .text-subheadline{ font-size: 15px;  font-weight: 400; letter-spacing: 0;      line-height: 1.35; }
+  .text-footnote   { font-size: 13px;  font-weight: 400; letter-spacing: 0;      line-height: 1.35; }
+  .text-caption-1  { font-size: 12px;  font-weight: 400; letter-spacing: 0;      line-height: 1.33; }
+  .text-caption-2  { font-size: 11px;  font-weight: 500; letter-spacing: 0.01em; line-height: 1.35; }
+
+  /* Sayısal gösterimler: tabular-nums (fiyat, KDV, toplam) */
+  .text-numeric { font-variant-numeric: tabular-nums; }
+
+  /* ── KASAM360 Cam Fiziği (AGENTS.md §4.4 — ZORUNLU) ───────────────── */
+  /* Tier A motoru: backdrop-filter + gradyan kenarlık + iç parlama. */
+  .glass-physical {
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--border);
+    border-top-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.20),
+      0 20px 60px -10px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Tier C — prefers-reduced-transparency veya düşük güç: opak yüzey. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-physical {
+      background: var(--glass-ultra);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 20px 60px -10px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  /* ── Gölge seviyeleri (AGENTS.md §4.7 — 4 seviye) ─────────────────── */
+  .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.15); }
+  .shadow-md { box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35); }
+  .shadow-lg { box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.50); }
+  .shadow-xl { box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.60); }
+
+  /* ── Klavye odaklandığında görünür focus-visible halkası ──────────── */
+  .focus-ring {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Rapor yazdırma kuralları.
+ *
+ * Neden ayrı blok: PDF kütüphanesi yok ve eklenmeyecek. Rapor bölgesi tarayıcının
+ * yazdırma penceresine doğru açılır; kullanıcı orada "PDF olarak kaydet" der.
+ * Cam efekti, gölge ve filtre baskıda kazı printir: kâğıt üstünde bulanık
+ * lekeler çıkmasın diye tümü sıfırlanır ve metin siyaha döner.
+ */
+@media print {
+  .reports-print-hide {
+    display: none !important;
+  }
+
+  .reports-print-area {
+    max-width: none !important;
+    padding: 0 !important;
+    gap: 12px !important;
+  }
+
+  .reports-print-area * {
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .reports-print-area,
+  .reports-print-area * {
+    color: #000 !important;
+    border-color: #ccc !important;
+  }
+
+  .reports-print-area table {
+    page-break-inside: auto;
+  }
+
+  .reports-print-area tr {
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,43 @@
+/**
+ * ambience.css — Zorunlu arka plan blob'ları (AGENTS.md §4.6)
+ *
+ * "Ambiyans olmadan cam görünmez" kuralı için her ekranın arkasında
+ * 2 radyal blob yer alır. Dark ve light modda farklı renkli.
+ * Bu dosya design-system katmanındadır; ekranlar bu class'ı body üzerinde kullanır.
+ */
+
+:root {
+  --ambience-dark-brand-1: rgba(10, 132, 255, 0.08);
+  --ambience-dark-brand-2: rgba(191, 90, 242, 0.06);
+  --ambience-light-brand-1: rgba(0, 122, 255, 0.05);
+  --ambience-light-brand-2: rgba(175, 82, 222, 0.04);
+}
+
+[data-theme='dark'] body,
+.dark body {
+  background: var(--bg-base, #0B0C0E);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 15% 0%,
+      var(--ambience-dark-brand-1), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 100%,
+      var(--ambience-dark-brand-2), transparent 60%);
+}
+
+[data-theme='light'] body,
+.light body {
+  background: var(--bg-base, #FAFAFA);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 15% 0%,
+      var(--ambience-light-brand-1), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 100%,
+      var(--ambience-light-brand-2), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='dark'] body,
+  .dark body,
+  [data-theme='light'] body,
+  .light body {
+    /* Blob'lar statik; animasyon yok */
+  }
+}
