@@ -162,7 +162,22 @@ async fn operation_alerts(pool: &SqlitePool, tenant: &str) -> Result<Vec<Alert>,
             "INFO",
             format!("{waiting} izin talebi onay bekliyor"),
             "Karar verilene kadar vardiya planı belirsiz kalır.".to_string(),
-            "PAYROLL",
+            "LEAVE_REQUESTS",
+        ));
+    }
+    let pending_order_changes: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM order_change_requests WHERE tenant_id = ?1 AND status = 'PENDING'",
+    )
+    .bind(tenant)
+    .fetch_one(pool)
+    .await
+    .map_err(|e| e.to_string())?;
+    if pending_order_changes > 0 {
+        alerts.push(alert(
+            "WARNING",
+            format!("{pending_order_changes} adisyon değişiklik talebi onay bekliyor"),
+            "Kasiyer veya personelin düzeltme talebi onay bekliyor.".to_string(),
+            "CHANGE_REQUESTS",
         ));
     }
     Ok(alerts)

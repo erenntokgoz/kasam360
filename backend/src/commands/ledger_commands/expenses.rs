@@ -226,6 +226,24 @@ pub async fn get_expenses(
 
 /// Yeni bir işletme gider fişi oluşturur.
 /// Eğer nakit (CASH) ise kasa çekmecesinden anında OUT kasa hareketi keser.
+pub fn validate_expense_payload(payload: &CreateExpensePayload) -> Result<(), String> {
+    if payload.amount_cents <= 0 {
+        return Err("Gider tutarı 0'dan büyük olmalıdır.".to_string());
+    }
+
+    if payload.category == "OTHER"
+        && payload
+            .description
+            .as_deref()
+            .map(str::trim)
+            .unwrap_or("")
+            .is_empty()
+    {
+        return Err("VALIDATION: 'Diğer' kategorisi için açıklama zorunludur.".to_string());
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn create_expense(
     actor_role: Option<String>,
@@ -236,9 +254,7 @@ pub async fn create_expense(
     state.lan_sync.require_local_write()?;
     require_ledger_write(actor_role.as_deref())?;
 
-    if payload.amount_cents <= 0 {
-        return Err("Gider tutarı 0'dan büyük olmalıdır.".to_string());
-    }
+    validate_expense_payload(&payload)?;
 
     let tid = require_ledger_tenant(payload.tenant_id.as_deref())?;
     let exp_date = payload

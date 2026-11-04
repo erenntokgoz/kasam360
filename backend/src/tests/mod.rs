@@ -9,3 +9,5 @@ pub mod motor_regression_tests;
 pub mod shift_security_tests;
 pub mod staff360;
 pub mod tariff_order_tests;
+
+pub mod acceptance_criteria_tests;
