@@ -33,14 +33,15 @@ export const CashierModule: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'SHIFT' | 'FINANCE' | 'RECEIPTS' | 'DAY_CLOSE'>('SHIFT');
   const financeAsked = useLedgerStore((state) => state.activeErpTab === 'FINANCE');
+  const erpSection = useLedgerStore((state) => state.erpSection);
   const [cashActionModal, setCashActionModal] = useState<'IN' | 'OUT' | null>(null);
   const [expenseOpen, setExpenseOpen] = useState(false);
 
   useEffect(() => {
     if (!financeAsked) return;
-    setActiveTab('SHIFT');
+    setActiveTab(erpSection === 'RECEIPTS' ? 'RECEIPTS' : 'SHIFT');
     useLedgerStore.getState().setActiveErpTab('PANORAMA');
-  }, [financeAsked, canCloseDay]);
+  }, [financeAsked, erpSection, canCloseDay]);
 
   useEffect(() => {
     loadShiftData();

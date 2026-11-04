@@ -10,7 +10,9 @@ export type ErpTab = 'PANORAMA' | 'FINANCE' | 'DEBTS' | 'STAFF' | 'CATALOG' | 'B
 /** Panorama uyarısının hedefi: bölüm ve varsa içindeki alt sayfa. */
 const ALERT_TARGETS: Record<string, [ErpTab | 'SETTINGS', string | null]> = {
   EXPENSES: ['FINANCE', null],
-  PAYROLL: ['STAFF', 'PAYROLL'],
+  PAYROLL: ['STAFF', 'LEAVE_REQUESTS'],
+  LEAVE_REQUESTS: ['STAFF', 'LEAVE_REQUESTS'],
+  CHANGE_REQUESTS: ['FINANCE', 'RECEIPTS'],
   STOCK: ['CATALOG', 'STOCK'],
   LOG: ['AUDIT', null],
   SETTINGS: ['SETTINGS', 'BACKUP'],
