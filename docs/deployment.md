@@ -16,13 +16,13 @@ Her artifact'in içeriği `images.tar`, `manifest.txt` ve `SHA256SUMS` dosyalar�
 GitHub erişimi olan Windows iş istasyonunda PowerShell açın. `gh auth status` her iki depoya erişimi doğrulamalıdır. Komutlar image'ları build etmez; Actions artifact'lerini açıp `incoming` klasörüne kopyalar:
 
 ```powershell
-$StagePath = 'C:\Users\Eren Tokgöz\Desktop\Projects\kasam360\work\deploy-artifacts'
+$StagePath = 'C:\Dev\kasam360\work\deploy-artifacts'
 New-Item -ItemType Directory -Force -Path "$StagePath\kasam360", "$StagePath\360labs", "$StagePath\deploy" | Out-Null
 gh run download 42495655034 -R erenntokgoz/kasam360 -n kasam360-linux-amd64-6522d02e0d5d2483911a629a28bd039a1396944a -D "$StagePath\kasam360"
 gh run download 42495385417 -R erenntokgoz/360labs -n labs360-linux-amd64-82ff5fa3016206a48239fdcf8d9a0b2f100bb298 -D "$StagePath\360labs"
-Copy-Item 'C:\Users\Eren Tokgöz\Desktop\Projects\kasam360\deploy\compose.yaml' "$StagePath\deploy\compose.yaml"
-Copy-Item 'C:\Users\Eren Tokgöz\Desktop\Projects\kasam360\deploy\.env.example' "$StagePath\deploy\.env.example"
-Copy-Item 'C:\Users\Eren Tokgöz\Desktop\Projects\kasam360\deploy\kasam360-next-up' "$StagePath\deploy\kasam360-next-up"
+Copy-Item 'C:\Dev\kasam360\deploy\compose.yaml' "$StagePath\deploy\compose.yaml"
+Copy-Item 'C:\Dev\kasam360\deploy\.env.example' "$StagePath\deploy\.env.example"
+Copy-Item 'C:\Dev\kasam360\deploy\kasam360-next-up' "$StagePath\deploy\kasam360-next-up"
 scp -r "$StagePath\kasam360" "$StagePath\360labs" "$StagePath\deploy" kasamdeploy@109.236.51.239:/opt/kasam360-next/incoming/
 ```
 

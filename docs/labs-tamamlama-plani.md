@@ -4,7 +4,7 @@
 
 **Amaç:** İşletmenin hesabını, paketini, cihazını, ödemesini ve destek sorununu tek bağlamda yönetebilen; güçlü yetki ayrımı olan yeni bir konsol.
 
-**Mimari/teknoloji:** `C:/Users/Eren Tokgöz/Desktop/Projects/360labs` deposundaki Rust/Axum/SQLite backend geliştirilir; server-rendered HTML, CSS ve etkileşim JS katmanı yeni tasarımla yeniden kurulur. React'a geçiş zorunlu değil; mevcut render sistemi ortak layout ve bileşenlere bölünür. İş mantığı HTML stringleri içinde tutulmaz. Bu tercih frontend'i eski görünümde bırakma gerekçesi değildir.
+**Mimari/teknoloji:** `C:/Dev/360labs` deposundaki Rust/Axum/SQLite backend geliştirilir; server-rendered HTML, CSS ve etkileşim JS katmanı yeni tasarımla yeniden kurulur. React'a geçiş zorunlu değil; mevcut render sistemi ortak layout ve bileşenlere bölünür. İş mantığı HTML stringleri içinde tutulmaz. Bu tercih frontend'i eski görünümde bırakma gerekçesi değildir.
 
 ## Bilgi mimarisi ve erişim
 

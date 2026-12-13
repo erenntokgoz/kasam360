@@ -237,18 +237,18 @@ Bu liste tamamlanmış test iddiası değil; mevcut rapordan çıkan açık kabu
 
 Aşağıdaki dosyalar uygulama davranışını karşılaştırmak için okundu; önceki dokümanlar tamamlanmış iş kanıtı olarak alınmadı.
 
-- [Web abonelik içeriği](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/web/src/app/abonelik/page.tsx:12>) ve [hesap ekranı](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/web/src/components/account/AccountPanel.tsx:201>).
-- [Web başlık menüsü](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/web/src/components/SiteHeader.tsx:9>) ve [destek ekranı](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/web/src/components/account/SupportPanel.tsx:25>).
-- [Masaüstü lisans zorunluluğu](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/stores/licenseStore.ts:29>), [lisans kapısı](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/app/App.tsx:144>) ve [F3 geçişi](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/app/App.tsx:114>).
-- [Sol menü vardiya/özellik görünümü](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/shell/SidebarNav.tsx:20>) ve [yerel eşitleme göstergesi](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/shell/SyncStatusChip.tsx:21>).
-- [Bulut durum ekranı](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/patron/settings/CloudSyncSettings.tsx:37>) ve [yedek yükleme/boş durumları](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/patron/BackupPanel.tsx:47>).
-- [Stok sekmeleri](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/stock/StockHub.tsx:9>) ve [QR menü bileşeni](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/desktop/src/features/patron/QrMenuPanel.tsx:18>).
-- [İmzalı lisans üretimi](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/api/src/license.ts:105>) ve [masaüstü lisans durum hesabı](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/src/services/license.rs:118>).
-- [Kurulum/güncelleme yapılandırması](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/tauri.conf.json>) ve [uygulama eklenti başlatma](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/src/lib.rs:103>).
-- [MongoDB sahiplik, indeks ve temizleme yolları](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/api/src/lib/mongo.ts>) ve [hesap silme sonrası işlem](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/api/src/lib/auth.ts:70>).
-- [Labs paket modeli](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/packages.rs:24>), [ödeme olayları](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/billing.rs:107>) ve [ödeme varyant eşlemesi](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/variants.rs>).
-- [Labs bildirim kapsamı](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/notifications.rs:15>), [menü kabuğu](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/pages.rs:27>) ve [hesap köprüsü](<C:/Users/Eren Tokgöz/Desktop/Projects/360labs/src/customer_accounts.rs>).
-- Ek kaynak kontrolü: [yerel yazma ve adaya geçiş](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/src/services/lan_sync/write_tx.rs>), [ada birleşimi ve sipariş çakışması](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/src/services/lan_sync/merge.rs>) ve [stok lot düzeltmesi](<C:/Users/Eren Tokgöz/Desktop/Projects/kasam360/backend/src/services/lan_sync/merge_stock.rs>). Bu yolların yeni politika ve maliyet mutabakatı C07/C09/Q05 kapsamında doğrulanacak.
+- [Web abonelik içeriği](<C:/Dev/kasam360/web/src/app/abonelik/page.tsx:12>) ve [hesap ekranı](<C:/Dev/kasam360/web/src/components/account/AccountPanel.tsx:201>).
+- [Web başlık menüsü](<C:/Dev/kasam360/web/src/components/SiteHeader.tsx:9>) ve [destek ekranı](<C:/Dev/kasam360/web/src/components/account/SupportPanel.tsx:25>).
+- [Masaüstü lisans zorunluluğu](<C:/Dev/kasam360/desktop/src/stores/licenseStore.ts:29>), [lisans kapısı](<C:/Dev/kasam360/desktop/src/app/App.tsx:144>) ve [F3 geçişi](<C:/Dev/kasam360/desktop/src/app/App.tsx:114>).
+- [Sol menü vardiya/özellik görünümü](<C:/Dev/kasam360/desktop/src/features/shell/SidebarNav.tsx:20>) ve [yerel eşitleme göstergesi](<C:/Dev/kasam360/desktop/src/features/shell/SyncStatusChip.tsx:21>).
+- [Bulut durum ekranı](<C:/Dev/kasam360/desktop/src/features/patron/settings/CloudSyncSettings.tsx:37>) ve [yedek yükleme/boş durumları](<C:/Dev/kasam360/desktop/src/features/patron/BackupPanel.tsx:47>).
+- [Stok sekmeleri](<C:/Dev/kasam360/desktop/src/features/stock/StockHub.tsx:9>) ve [QR menü bileşeni](<C:/Dev/kasam360/desktop/src/features/patron/QrMenuPanel.tsx:18>).
+- [İmzalı lisans üretimi](<C:/Dev/kasam360/backend/api/src/license.ts:105>) ve [masaüstü lisans durum hesabı](<C:/Dev/kasam360/backend/src/services/license.rs:118>).
+- [Kurulum/güncelleme yapılandırması](<C:/Dev/kasam360/backend/tauri.conf.json>) ve [uygulama eklenti başlatma](<C:/Dev/kasam360/backend/src/lib.rs:103>).
+- [MongoDB sahiplik, indeks ve temizleme yolları](<C:/Dev/kasam360/backend/api/src/lib/mongo.ts>) ve [hesap silme sonrası işlem](<C:/Dev/kasam360/backend/api/src/lib/auth.ts:70>).
+- [Labs paket modeli](<C:/Dev/360labs/src/packages.rs:24>), [ödeme olayları](<C:/Dev/360labs/src/billing.rs:107>) ve [ödeme varyant eşlemesi](<C:/Dev/360labs/src/variants.rs>).
+- [Labs bildirim kapsamı](<C:/Dev/360labs/src/notifications.rs:15>), [menü kabuğu](<C:/Dev/360labs/src/pages.rs:27>) ve [hesap köprüsü](<C:/Dev/360labs/src/customer_accounts.rs>).
+- Ek kaynak kontrolü: [yerel yazma ve adaya geçiş](<C:/Dev/kasam360/backend/src/services/lan_sync/write_tx.rs>), [ada birleşimi ve sipariş çakışması](<C:/Dev/kasam360/backend/src/services/lan_sync/merge.rs>) ve [stok lot düzeltmesi](<C:/Dev/kasam360/backend/src/services/lan_sync/merge_stock.rs>). Bu yolların yeni politika ve maliyet mutabakatı C07/C09/Q05 kapsamında doğrulanacak.
 
 Bu raporda görülen boş listeler, ilgili modülün hiç uygulanmadığını tek başına kanıtlamaz. Kaynakta bulunan fakat çalıştırılmayan yollar da başarıyla test edilmiş sayılmaz. Bulguların bu iki sınır korunarak ele alınması gerekir.
 
