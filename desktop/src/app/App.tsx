@@ -7,6 +7,7 @@ import { TopBar } from '../features/shell/TopBar';
 import { FloorModule } from '../features/floor/FloorModule';
 import { PosModule } from '../features/pos/PosModule';
 import { KdsModule } from '../features/kds/KdsModule';
+import { PackageModule } from '../features/packageService/PackageModule';
 import { CashierModule } from '../features/cashier/CashierModule';
 import { CatalogModule } from '../features/patron/CatalogModule';
 import { ErpModule } from '../features/patron/ErpModule';
@@ -111,7 +112,7 @@ export const App: React.FC = () => {
   // Rolün göremediği ekran açık kalmaz: önceki kullanıcıdan kalan seçim veya kısayol
   // mutfak ya da garsonu kasaya götürmemelidir.
   useEffect(() => {
-    if (user && !canOpenModule(user.role, activeModule)) setActiveModule(homeModule(user.role));
+    if (user && !canOpenModule(user.role, activeModule, user.isCourier)) setActiveModule(homeModule(user.role));
   }, [user, activeModule, setActiveModule]);
 
   // Donanım Kısayolları (F1 - F6)
@@ -208,6 +209,10 @@ export const App: React.FC = () => {
 
           <div className={`flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden ${activeModule === 'KDS' ? 'motion-panel' : 'hidden'}`}>
             <KdsModule />
+          </div>
+
+          <div className={`flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden ${activeModule === 'DELIVERY' ? 'motion-panel' : 'hidden'}`}>
+            {canOpenModule(user?.role, 'DELIVERY', user?.isCourier) ? <PackageModule /> : null}
           </div>
 
           <div className={`flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden ${activeModule === 'CASHIER' ? 'motion-panel' : 'hidden'}`}>

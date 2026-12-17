@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS snapshots (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
--- ============================================================================
+-- =====================================================================
 -- Kasam360 Immutable Audit Ledger - Schema & Tamper-Proof Triggers
 -- ============================================================================
 
@@ -366,7 +366,8 @@ CREATE TABLE IF NOT EXISTS users (
     email TEXT,
     is_active INTEGER NOT NULL DEFAULT 1,
     must_change_pin INTEGER NOT NULL DEFAULT 0,
-    can_approve INTEGER NOT NULL DEFAULT 0
+    can_approve INTEGER NOT NULL DEFAULT 0,
+    is_courier INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_users_tenant_active ON users(tenant_id, is_active);
 
@@ -1445,6 +1446,44 @@ CREATE TABLE IF NOT EXISTS pos_gateway_settings (
     tenant_id TEXT PRIMARY KEY,
     test_mode INTEGER NOT NULL DEFAULT 0
 );
+
+-- Yazar kasa (YN ÖKC) ayarı. Varsayılan kapalıdır; açıkken tahsilat fişsiz tamamlanmaz.
+-- Kablosuz bağlantı türü yoktur (GMP-3 §2.2): yalnız seri, USB ve Ethernet.
+CREATE TABLE IF NOT EXISTS okc_settings (
+    tenant_id TEXT PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+    connection_kind TEXT NOT NULL DEFAULT 'TCP'
+        CHECK (connection_kind IN ('SERIAL', 'USB', 'TCP', 'SIMULATOR')),
+    port TEXT NOT NULL DEFAULT '',
+    baud_rate INTEGER NOT NULL DEFAULT 115200,
+    response_timeout_ms INTEGER NOT NULL DEFAULT 5000
+        CHECK (response_timeout_ms BETWEEN 1000 AND 30000),
+    terminal_serial TEXT NOT NULL DEFAULT '',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Yazar kasa fiş günlüğü. FAILED satırı kalıcı uyarıdır; aynı tahsilatın başarılı
+-- yeniden denemesi ISSUED yapar, aynı adisyonun başka denemesi SUPERSEDED yapar.
+CREATE TABLE IF NOT EXISTS okc_receipts (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    transaction_id TEXT NOT NULL,
+    order_id TEXT,
+    status TEXT NOT NULL CHECK (status IN ('ISSUED', 'FAILED', 'SUPERSEDED')),
+    unique_id TEXT,
+    receipt_no INTEGER,
+    z_no INTEGER,
+    eku_no INTEGER,
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
+    error_code TEXT,
+    error_message TEXT,
+    attempts INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (tenant_id, transaction_id)
+);
+CREATE INDEX IF NOT EXISTS idx_okc_receipts_open
+    ON okc_receipts(tenant_id, status, updated_at);
 
 -- Elle açılan tarife. Saate bağlı değildir; `percent` eksi ise indirimdir.
 -- `product_ids` boşsa tüm ürünlere uygulanır.
@@ -2637,3 +2676,126 @@ CREATE TABLE IF NOT EXISTS account_transfers (
     CHECK (from_account_id <> to_account_id)
 );
 CREATE INDEX IF NOT EXISTS idx_account_transfers_tenant ON account_transfers(tenant_id, created_at);
+
+-- Yemek kartı markaları: işletmenin hangi markaları kabul ettiği.
+-- Satır yoksa marka açık sayılır; kapatmak açık bir kayıttır.
+CREATE TABLE IF NOT EXISTS meal_card_providers (
+    tenant_id TEXT NOT NULL,
+    code TEXT NOT NULL
+        CHECK (code IN ('MULTINET', 'PLUXEE', 'EDENRED', 'SETCARD', 'METROPOL', 'OTHER')),
+    enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+    PRIMARY KEY (tenant_id, code)
+);
+
+-- e-Adisyon ayarları ve kalıcı belge kuyruğu.
+-- Belge adisyon başına tek satırdır (ETTN ve adisyon tekil); gönderim sağlayıcıya ETTN ile
+-- idempotent yapılır. Tutarlar tamsayı kuruştur.
+CREATE TABLE IF NOT EXISTS e_document_settings (
+    tenant_id TEXT PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+    tax_id TEXT NOT NULL DEFAULT '',
+    legal_name TEXT NOT NULL DEFAULT '',
+    tax_office TEXT NOT NULL DEFAULT '',
+    series_code TEXT NOT NULL DEFAULT 'ADS',
+    street TEXT NOT NULL DEFAULT '',
+    district TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS e_document_sequences (
+    tenant_id TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    last_number INTEGER NOT NULL DEFAULT 0 CHECK (last_number >= 0),
+    PRIMARY KEY (tenant_id, year)
+);
+CREATE TABLE IF NOT EXISTS e_document_queue (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    order_id TEXT NOT NULL,
+    ettn TEXT NOT NULL,
+    session_ettn TEXT NOT NULL,
+    document_number TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PENDING', 'SENT', 'FAILED')),
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    last_error TEXT,
+    xml TEXT NOT NULL,
+    xml_sha256 TEXT NOT NULL,
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
+    provider_ref TEXT,
+    remote_status TEXT,
+    sent_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_e_document_queue_order ON e_document_queue(tenant_id, order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_e_document_queue_ettn ON e_document_queue(tenant_id, ettn);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_e_document_queue_number ON e_document_queue(tenant_id, document_number);
+CREATE INDEX IF NOT EXISTS idx_e_document_queue_status ON e_document_queue(tenant_id, status, created_at);
+CREATE TABLE IF NOT EXISTS delivery_customers (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    name TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_customers_phone ON delivery_customers(tenant_id, phone);
+CREATE TABLE IF NOT EXISTS delivery_addresses (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    customer_id TEXT NOT NULL REFERENCES delivery_customers(id) ON DELETE RESTRICT,
+    label TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL,
+    directions TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_delivery_addresses_customer ON delivery_addresses(tenant_id, customer_id);
+CREATE TABLE IF NOT EXISTS courier_settlements (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    courier_id TEXT NOT NULL,
+    order_count INTEGER NOT NULL CHECK (order_count > 0),
+    expected_cash_cents INTEGER NOT NULL CHECK (expected_cash_cents >= 0),
+    expected_card_cents INTEGER NOT NULL CHECK (expected_card_cents >= 0),
+    received_cash_cents INTEGER NOT NULL CHECK (received_cash_cents >= 0),
+    received_card_cents INTEGER NOT NULL CHECK (received_card_cents >= 0),
+    note TEXT NOT NULL DEFAULT '',
+    actor_id TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_courier_settlements_courier ON courier_settlements(tenant_id, courier_id, created_at);
+CREATE TABLE IF NOT EXISTS delivery_orders (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    order_id TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE RESTRICT,
+    customer_id TEXT REFERENCES delivery_customers(id) ON DELETE RESTRICT,
+    customer_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    address_text TEXT NOT NULL,
+    directions TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'PHONE'
+        CHECK (source IN ('PHONE', 'COUNTER', 'YEMEKSEPETI', 'GETIR', 'TRENDYOL', 'MIGROS')),
+    external_ref TEXT,
+    status TEXT NOT NULL DEFAULT 'PREPARING'
+        CHECK (status IN ('PREPARING', 'READY', 'ON_ROUTE', 'DELIVERED', 'CANCELLED')),
+    courier_id TEXT,
+    fee_cents INTEGER NOT NULL DEFAULT 0 CHECK (fee_cents >= 0),
+    payment_method TEXT NOT NULL CHECK (payment_method IN ('CASH', 'CARD', 'ONLINE')),
+    note TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    ready_at TEXT,
+    dispatched_at TEXT,
+    delivered_at TEXT,
+    cancelled_at TEXT,
+    cancel_reason TEXT,
+    settlement_id TEXT REFERENCES courier_settlements(id) ON DELETE RESTRICT,
+    settled_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_delivery_orders_status ON delivery_orders(tenant_id, status, created_at);
+CREATE INDEX IF NOT EXISTS idx_delivery_orders_courier ON delivery_orders(tenant_id, courier_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_orders_external ON delivery_orders(tenant_id, source, external_ref)
+    WHERE external_ref IS NOT NULL;
