@@ -36,7 +36,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, dialogLabel, classN
             <p className="auth-clock tabular-nums">{timeFormat.format(now)}</p>
             <p className="auth-date">{dateFormat.format(now)}</p>
           </div>
-          <p className="auth-copyright">© {now.getFullYear()} 360 Labs</p>
+          <p className="auth-copyright">© {now.getFullYear()} KASAM360</p>
         </aside>
         <span className="auth-rings" aria-hidden="true" />
         <main className="auth-right">

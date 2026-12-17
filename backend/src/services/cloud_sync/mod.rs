@@ -1,6 +1,6 @@
 //! Bulut eşitleme istemcisi (`docs/cloud-sync.md`).
 //!
-//! Asıl kayıt buluttaki MongoDB işletme kümesindedir; kasa önce yerele yazar, satış internetsiz
+//! Asıl kayıt bulut API'nin işletme veritabanındadır; kasa önce yerele yazar, satış internetsiz
 //! durmaz. Arka plandaki görev günlüğü (`sync_operations`) sırayla buluta gönderir,
 //! diğer kasaların işlemlerini çeker ve hesaptan çıkışta bulutun onayıyla yerel
 //! veriyi siler. Ağ hatası yeniden denenir; kimlik reddinde ve kalıcı hatada görev

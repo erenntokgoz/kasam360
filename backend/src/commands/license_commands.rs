@@ -394,7 +394,7 @@ pub(crate) async fn account_tenants(pool: &DbPool) -> Result<Vec<TenantChoice>, 
         .map_err(|_| "Sunucu yanıtı okunamadı.".to_string())
 }
 
-/// Seçilen işletmeye bu cihazı etkinleştirir ve imzalı lisansı alır (cihaz sınırı Labs'te uygulanır).
+/// Seçilen işletmeye bu cihazı etkinleştirir ve imzalı lisansı alır (cihaz sınırı bulut API'de uygulanır).
 pub(crate) async fn activate_for_tenant(
     pool: &DbPool,
     tenant_id: &str,

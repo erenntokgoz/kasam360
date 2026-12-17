@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ACCEPTANCE_CONTRACT_IDS } from '../../../backend/api/src/acceptanceIds';
 import { isCatalogResponse } from './catalogApi';
 
-const ids = ACCEPTANCE_CONTRACT_IDS.TEST_A;
+// Sabit test kimlikleri: katalog doğrulayıcısı yalnız önek ve ULID biçimine bakar.
+const ids = {
+  packageId: 'pkg_01arz3ndektsv4rrffq69g5fa1', productId: 'prd_01arz3ndektsv4rrffq69g5fa7', priceId: 'prc_01arz3ndektsv4rrffq69g5fa2',
+} as const;
 const pkg = {
   packageId: ids.packageId, packageVersion: 1, productId: ids.productId,
   name: 'TEST_A Başlangıç', description: 'Sentetik fiyat görünüm testi', sortOrder: 0, highlighted: true,
@@ -12,7 +14,7 @@ const pkg = {
 };
 const catalog = { productId: ids.productId, revision: `sha256-${'a'.repeat(64)}`, packages: [pkg] };
 
-describe('Labs package catalog response', () => {
+describe('Package catalog response', () => {
   it('accepts exact integer-cents published package values', () => {
     expect(isCatalogResponse(catalog)).toBe(true);
   });

@@ -28,7 +28,7 @@ interface LicenseStore {
 }
 
 /**
- * Paketler 360 Labs'ta tanımlanana kadar lisans zorunlu değildir: üye olan herkes girer ve
+ * Paketler bulut API'de tanımlanana kadar lisans zorunlu değildir: üye olan herkes girer ve
  * bütün modülleri görür. Paketler hazır olunca derlemede `VITE_LICENSE_ENFORCED=true` verilir.
  */
 export const licenseEnforced = () => import.meta.env.VITE_LICENSE_ENFORCED === 'true';

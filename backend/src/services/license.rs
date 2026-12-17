@@ -1,6 +1,6 @@
 //! İmzalı lisans belgesinin cihazda saklanması ve doğrulanması.
 //!
-//! Lisans kaynağı 360 Labs'tır; belge KASAM360 hesap servisinde Ed25519 ile imzalanır.
+//! Lisans kaynağı bulut API'dir; belge KASAM360 hesap servisinde Ed25519 ile imzalanır.
 //! Kasa internetsiz de satış yapar: her işlemde sunucuya sorulmaz, saklanan belge gömülü
 //! açık anahtarla burada doğrulanır. İmzası tutmayan, başka cihaza yazılmış veya süresi
 //! (tolerans dahil) geçmiş belge hiçbir özelliği açmaz.
