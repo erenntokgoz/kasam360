@@ -30,4 +30,4 @@ Zarf alanları JSON'da camelCase, UTC RFC3339 ve `schemaVersion` tamsayıdır. T
 
 ## Mevcut olaylarla ilişki
 
-Mevcut sync API `operationId`, `tenantId`, `deviceId`, `actorRole`, `intentSha256`, `op`, `createdAt` alanlı yerel operasyon zarfı kullanır. Labs'in SQLite `audit_events` ayrı ticari denetim kaydıdır. Bu iki kayıt türü birbirinin yerine geçmez; yeni `DomainEvent` outbox envelope'u ikisine doğrudan eşitlenmemelidir. Mevcut webhook tipi provider'a özgü bir gövdedir; bu v1 envelope'a migration C04/C05 kapsamındaki adaptörle yapılmalıdır.
+Mevcut sync API `operationId`, `tenantId`, `deviceId`, `actorRole`, `intentSha256`, `op`, `createdAt` alanlı yerel operasyon zarfı kullanır. Bu iki kayıt türü birbirinin yerine geçmez; yeni `DomainEvent` outbox envelope'u ikisine doğrudan eşitlenmemelidir. Mevcut webhook tipi provider'a özgü bir gövdedir; bu v1 envelope'a migration C04/C05 kapsamındaki adaptörle yapılmalıdır.

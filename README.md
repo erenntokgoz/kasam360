@@ -8,7 +8,7 @@ Restoran/Kafe/Bar için Local-First POS + ERP.
 - **desktop/** — React + Vite + TypeScript (UI)
 - **backend/** — Tauri + Rust + SQLite (çekirdek)
 - **web/** — Next.js tanıtım sitesi
-- **backend/api/** — Hono API servisi
+- **api/** — planlanan .NET + EF Core + SQL Server bulut API (`docs/contracts/cloud-api-endpoints.md`)
 - **mobile/** — boş (gelecek)
 - **packages/contracts/** — Rust → TS tip üretimi (ts-rs)
 

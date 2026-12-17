@@ -4,7 +4,6 @@
 
 **Amaç:** Aynı iş kuralları ve marka dilini mobilde güvenli çalıştırmak; Windows ve mobil için imzalı, geri kazanılabilir ve desteklenebilir dağıtım yapmak.
 
-**Mimari/teknoloji:** Öncelikli aday Tauri 2 mobil + paylaşılabilen Rust domain çekirdeği ve React tasarım token'larıdır. Bu bir uygulanmış fizibilite sonucu değildir; M01 kanıtı mimariyi kesinleştirir. Uzak Hono API'sini kullanmak yerel POS motorunu telefona otomatik taşımış olmaz.
 
 ## M01 — Mobil fizibilite ve mimari kararı
 
@@ -55,7 +54,6 @@ Bağımlılık: C05, satıcı/ülke/dağıtım kararı. Dosyalar: yeni `docs/mob
 - [ ] Apple multiplatform/enterprise istisnaları ve IAP koşulları kullanım ve dağıtım modeline göre incelenir; Google Play dijital özellik ödemeleri ve istisnaları ayrı. [Apple inceleme kuralları](https://developer.apple.com/app-store/review/guidelines/), [Google Play Payments](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en).
 - [ ] Karar seçenekleri: kurala uygun mevcut abone giriş uygulaması; IAP ile satış; uygun özel işletme dağıtımı. Seçim, desteklenen ülkeler ve mağaza açıklaması yazılmadan ödeme yönlendirmesi uygulanmaz.
 - [ ] IAP gerekiyorsa server verification, store notification signature, purchaseToken/originalTransactionId idempotency, restore purchases, family/ownership durumu, refund/revoke ve entitlement birleştirmesi. Aynı tenant'a web+store iki abonelik varsa sessiz çift ücretlendirme yok; açık çözüm yolu.
-- [ ] Kabul: sandbox satın al/yenile/iptal/iade/restore, store hesabı değişimi, tekrar bildirim ve cihaz değiştirme; Labs kaynağı Apple/Google/web ayrımıyla aynı entitlement'ı açıklar.
 
 ## M06 — Mağaza teslimi ve mobil kabul
 
@@ -91,7 +89,6 @@ Bağımlılık: R01/C12. Önce updater servis kontratı ve güvenli paket davran
 Bağımlılık: C11/C12, Q05. Dosyalar: servis deployment/config/CI; yeni `docs/operations/{deployment,backup,incident-response}.md`.
 
 - [ ] Dev/staging/prod ayrı DB ve sağlayıcı anahtarları; environment payload doğrulaması. Domain, TLS, CORS, cookie, OAuth callback, DNS/mail SPF-DKIM-DMARC gereken hesaplarda doğrulanır.
-- [ ] Mongo hesap/işletme ve Labs SQLite için erişim/backup/restore; SQLite çalışırken dosya kopyalamayı tutarlı yedek sanma, uygun snapshot yöntemi kullan. Tek sunucu sınırı/yatay ölçek ve session/rate limit etkisi belgelenir.
 - [ ] Kuyruk, worker, scheduler, health/readiness, structured log ve alarm yönlendirmesi. Finans/webhook dead-letter ve yedek başarısızlığı sorumluya ulaşır; alarmı görmek birinin işi.
 - [ ] Kapasite testi gerçekçi katalog/sipariş/tenant yüküyle; ölçülen servis süreleri ve kaynak kullanımı. Başlangıç hedefleri: API olağan okuma p95 <500ms, yerel temel aksiyon p95 <150ms; ortam/yük koşulları belirtilmeden SLA yazılmaz.
 - [ ] Kurtarma hedefi önerisi: sunucu arızasında en geç 4 saat işlev geri dönüş; backup RPO seçilen altyapıyla belirlenir. Yerel committed transaction kaybı hedefi sıfırdır; cihaz fiziksel kaybında offline kuyruğun bulutta bulunduğu varsayılmaz.
@@ -103,7 +100,6 @@ Bağımlılık: W09/W10, L10, satıcı/vergi kararı. Dosyalar: yeni `docs/opera
 
 - [ ] Gerçek fiyat, dahil özellik, cihaz/OS sınırları, abonelik/iptal/vergi, fatura süreci, veri saklama ve destek kanalları tutarlı. Yasal metinler ve mali belge iddiaları yetkili değerlendirmeye hazır/doğrulanmış.
 - [ ] Kurulum videosu veya kısa adımlı rehber, ilk satış, personel/PIN, backup/restore, internet kesintisi ve ödeme başarısızlığı yardımı. Rehber ekranları yeni sürümle eşleşir.
-- [ ] Labs ekibinin ticket/ödeme/lisans/cihaz iptali eğitim senaryosu; müşteri verisine erişim politikası; destek saatleri ve eskalasyon sahibi gerçek kişilerce belirlenir.
 - [ ] Ürün ölçümü yalnız gerekli olaylar; hata/performans verisinde PII minimizasyonu. Satış hunisinde checkout confirmed ve first_setup_complete ayrı ölçülür.
 - [ ] Kabul: bir test müşterisi rehberle destek almadan kurulum yapabilir; yardım gerektiğinde ticket doğru kişiye düşer; uydurma güven rozeti veya müşteriyi yanıltan “anında destek” vaadi yok.
 

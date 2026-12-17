@@ -3,10 +3,11 @@
 > Uygulayıcı: `executing-plans`, `frontend-accessibility-best-practices`, `web-design-guidelines`. [Ana plan](uygulama-tamamlama-plani.md), [tasarım](tasarim-ve-deneyim-plani.md) ve [kontratlar](sozlesmeler-ve-backend-plani.md) birlikte uygulanır.
 
 **Amaç:** Ürünü güvenilir biçimde anlatan, aramada anlaşılabilen, satın almayı ve kullanıma başlamayı bitiren yepyeni web deneyimi.
+**Mimari/teknoloji:** Mevcut Next.js/TypeScript uygulamasında yeni sayfa kompozisyonları. Public içerik server-rendered; kişisel hesap ve ödeme cevapları ortak cache'e girmez. GSAP yalnız anlatı için; temel metin ve bağlantı JS çalışmasa da erişilebilir. Backend iş mantığı bulut API sözleşmesindedir (`docs/contracts/cloud-api-endpoints.md`).
 
-**Mimari/teknoloji:** Mevcut Next.js/TypeScript uygulamasında yeni sayfa kompozisyonları. Public içerik server-rendered; kişisel hesap ve ödeme cevapları ortak cache'e girmez. GSAP yalnız anlatı için; temel metin ve bağlantı JS çalışmasa da erişilebilir. Backend iş mantığı Hono/Labs sözleşmesindedir.
+**Dosya yolu kuralı:** Kısaltılmış `app/`, `components/`, `content/`, `lib/` yolları `kasam360/web/src/` altındadır. Yeni route'lar tam bu dizinin app ağacına eklenir; web içine ikinci kimlik/ödeme backend'i kurulmaz.
 
-**Dosya yolu kuralı:** Kısaltılmış `app/`, `components/`, `content/`, `lib/` yolları `kasam360/web/src/` altındadır. Yeni route'lar tam bu dizinin app ağacına eklenir. Auth/API değişiklikleri ayrıca belirtilen `kasam360/backend/api/src/` içindedir; web içine ikinci kimlik/ödeme backend'i kurulmaz.
+
 
 ## İçerik ve route haritası
 
@@ -52,7 +53,6 @@ Bağımlılık: C03, L03. Dosyalar: `web/src/app/abonelik/page.tsx`; yeni `compo
 - [ ] Dönem seçimi, para birimi/vergi açıklaması ve cihaz sayısı görünür. Yıllık toplamı gizleyip yalnız aylık eşdeğeriyle satış yapma; indirim varsa hesap sunucuda.
 - [ ] Feature tooltip'leri gerçek sınırı anlatır: QR görüntüleme/sipariş, LAN/bulut, cihaz/şube farkı. Kapalı modül dahil görünmez.
 - [ ] CTA oturuma göre kayıt/giriş veya işletme seçimi ve quote'a gider. Seçili priceId güvenli return context ile korunur; dönüşte yayından kaldırıldıysa yeniden seçim istenir.
-- [ ] Kabul: Labs yeni fiyatı yayınlayınca eski cache kontrollü yenilenir; seçilen/eski price version checkout'ta açıkça doğrulanır; 360px'de karşılaştırma ve fiyat anlaşılır.
 
 ## W03 — Üyelik, Google ve hesap güvenliği
 
@@ -82,7 +82,6 @@ Bağımlılık: C04/C05, W02/W04. Dosyalar: yeni `components/billing/{CheckoutSu
 - [ ] Checkout oluşturulurken bir idempotency key kullan; refresh/retry aynı işleme bağlanır. Süresi dolmuş teklif yeni toplamı sessizce kabul etmez; değişikliği gösterir.
 - [ ] Dönüş URL'sindeki `success=true` gibi bilgiye güvenme. Sunucu durumunu sorgula: pending ise bekleme, sipariş ID ve destek; active ise indir/kurulum; failed/canceled ise güvenli yeni deneme.
 - [ ] Polling süre/beklenti sınırı ve backoff; sonsuz spinner yerine “Doğrulama sürüyor, hesabından takip edebilirsin.” Ödeme tamamlandıktan sonra geciken entitlement ayrı hazırlanıyor durumu olabilir.
-- [ ] Test: `forged_success_url_does_not_activate`, `double_click_reuses_checkout`, `late_webhook_updates_result`, `cancelled_checkout_keeps_account`. Gerçek sandbox ödeme hem web hem Labs'ta aynı tutar.
 
 ## W06 — Abonelik ve ödeme yönetimi
 
@@ -110,7 +109,6 @@ Bağımlılık: C08, L06. Dosyalar: `components/account/SupportPanel.tsx`, `app/
 - [ ] Yeni talep: kategori, konu, açıklama; işletme otomatik ama görünür. Tanılama paylaşımı açık kapsamla ve secret redaction ile; ekran görüntüsü/ek destekleniyorsa güvenli kurallar uygulanır.
 - [ ] Ticket listesi, detay, yanıt, durum, son güncelleme ve okunmamış bilgisi. Submit tekrarı tek mesaj; ağ hatasında metin kaybolmaz.
 - [ ] Bildirim merkezi çözüm aksiyonu taşır; ödeme/destek/cihaz bildirimi doğru tenant'a açılır. Okundu sorun çözümü değildir.
-- [ ] Kabul: web mesajı Labs'a, Labs müşteri yanıtı web'e gelir; iç not gelmez; başka tenant ticket ID'si ile erişim 403/404 ve veri yok.
 
 ## W09 — Hesap, hukuki içerik ve veri hakları
 

@@ -1,6 +1,7 @@
-# v5: web ve 360 Labs
 
-Durum: **değerlendirmede**. Kapsam yalnız web sitesi, web müşteri hesabı ve 360 Labs; masaüstü uygulaması kapsam dışı. Sayfalar sabit fixture kullanır, işlem yapmaz. Önceki örneklere (v1–v4) dokunulmadı.
+# v5: web
+
+Durum: **değerlendirmede**. Sayfalar sabit fixture kullanır, işlem yapmaz. Önceki örneklere (v1–v4) dokunulmadı.
 
 Açmak için depo kökünde `python -m http.server 4610` çalıştırın, sonra `http://127.0.0.1:4610/docs/design/specimens/v5/web-home.html` adresini açın. Tema sağ üstteki düğmeyle değişir; adrese `?theme=light` veya `?theme=dark` de eklenebilir. Ana sayfada `?mode=cutaway|stations|order` makineyi o modda açar.
 
@@ -10,20 +11,8 @@ Açmak için depo kökünde `python -m http.server 4610` çalıştırın, sonra 
 |---|---|---|
 | Ana sayfa | `web-home.html` | Sağda döndürülebilir 3D restoran makinesi, solda başlık. Altında siparişin beş istasyonu (sütuna basınca makine o istasyona döner) ve paket. |
 | Müşteri hesabı | `web-account.html` | Kasa yuvaları (dolu kasa, kurulum kodlu boş hak), abonelik, fatura okuma hatası. |
-| Labs giriş | `labs-login.html` | E-posta, şifre, doğrulama kodu; hatalı giriş ve kalan deneme. |
-| Labs gelen kutusu | `labs-inbox.html` | Kutular, mail listesi, konuşma, ek dosya, yanıt kutusu, sağda işletme bağlamı. "Yeni mail" penceresi (`?compose=1`). |
-| Labs işletmeler | `labs-businesses.html` | Filtreler (sorunlu, deneme, ödeme bekleyen, askıda), işletme tablosu, sayfalama. |
-| Labs işletme | `labs-business.html` | Düzenle / askıya al / sil, eşitleme uyarısı, sekmeler, satır işlemli cihaz ve ödeme tabloları, olay geçmişi. |
-| Labs hesaplar | `labs-accounts.html` | Doğrulanmamış ve kilitli hesaplar; düzenleme çekmecesi; e-posta yazarak onaylanan silme penceresi (`?confirm=1`). |
-| Labs paket | `labs-package.html` | Paket = özellik seti: ad, fiyat, kasa hakkı, 11 özellik bayrağı, kaydedilmemiş değişiklik, kullanılan paket silinemez. |
-| Labs ödemeler | `labs-payments.html` | Test modu şeridi, ay özeti (aynı listeden toplanır), sonuç filtreleri, iade. |
-| Labs cihazlar | `labs-devices.html` | Bütün kasalar: eşitleme, sürüm, lisans durumu; eşitleme kaydı isteme, güncellemeye zorlama, hakkı geri alma. |
-| Labs güncellemeler | `labs-updates.html` | Sürümler, kasaların sürüm dağılımı (14 + 38 + 6 = 58), kademeli dağıtım oranı, durdurma, sürüm notu. |
-| Labs olay kaydı | `labs-events.html` | Değiştirilemez kayıt; kaynak filtresi; açılan satırda cihaz ve sunucu saati, kayıt özeti. |
-| Labs teknik ayarlar | `labs-settings.html` | Ödeme sağlayıcısı (test modu, maskeli anahtar, webhook), paket eşlemesi, mail, lisans imza anahtarı, Labs kullanıcıları. |
-| Labs durumları | `labs-states.html` | Boş gelen kutusu, yükleniyor iskeleti, sunucuya ulaşılamadı (son veri saatiyle), yetkisiz. |
 
-Labs sol menüsü `labs-shell.js` dosyasından tek yerden çizilir; ürün seçici menüsü de oradadır. Örnek veri sayfalar arasında tutarlı: TEST_A Lokanta'nın Kasa 1 sorunu gelen kutusunda, işletmede, cihazlarda ve olay kaydında aynı saat ve nedenle görünür.
+Örnek veri sayfalar arasında tutarlı: TEST_A Lokanta'nın Kasa 1 sorunu gelen kutusunda, işletmede, cihazlarda ve olay kaydında aynı saat ve nedenle görünür.
 
 ## 3D restoran makinesi
 
@@ -43,7 +32,7 @@ Dosyalar: `scene-kit.js` (malzeme ve parça yardımcıları), `scene-stations.js
 
 ## Kanıt
 
-`renders/` klasörü: masaüstü görüntüleri headless Edge ile (yazılımsal WebGL), 390px görüntüleri uygulamanın tarayıcı panelinden alındı. 390px'te bütün sayfalarda sayfa genişliği 390; Labs tabloları kendi içinde yana kayıyor.
+`renders/` klasörü: masaüstü görüntüleri headless Edge ile (yazılımsal WebGL), 390px görüntüleri uygulamanın tarayıcı panelinden alındı.
 
 Headless yazılımsal WebGL saniyede birkaç kare çizebildiği için "Bir sipariş" görüntüsü yolculuğun yalnız ilk adımını gösterir; gerçek tarayıcıda akış 24 saniyede tamamlanır.
 
@@ -51,7 +40,6 @@ Headless yazılımsal WebGL saniyede birkaç kare çizebildiği için "Bir sipar
 
 - `three` paketi web projesine yeni bağımlılık olarak eklenmeli (örnekte jsDelivr'den `three@0.170.0` yükleniyor). Bu karar onay ister.
 - Sahne Next.js'e bir istemci bileşeni olarak, verilen React sarmalayıcısındaki gibi taşınır.
-- Labs ekranları için Codex'ten sözleşme gerekiyor: mail kutuları ve ekler, eşitleme kaydı isteme, cihaza güncelleme zorlama, kademeli dağıtım oranı, lisans imza anahtarı döndürme, Labs kullanıcı yetkileri, hesap silme kuralları. Örneklerde bu davranışlar yalnız görünüm olarak var; hangi kuralın geçerli olduğu (deneme hakkı, imza süresi gibi) varsayılmadı.
 
 ## Not: v4 klasörü
 

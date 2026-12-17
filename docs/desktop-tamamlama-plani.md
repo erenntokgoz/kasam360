@@ -10,7 +10,7 @@
 
 ## Kabuk ve ekran sahipliği
 
-Sol menü önerisi: Salon, Sipariş, Mutfak, Kasa; Yönetim altında Pano, Raporlar, Menü, Stok, Cari, Personel, Finans; Ayarlar ayrı. Rollere göre görünürlük azalır. Lisans/rol erişimi yalnız menüde değil route/kısayol/IPC'de de denetlenir. MASTER, işletme POS'una alınmaz; güvenli Labs bağlantısı ve oturum değişimi sunulur.
+Sol menü önerisi: Salon, Sipariş, Mutfak, Kasa; Yönetim altında Pano, Raporlar, Menü, Stok, Cari, Personel, Finans; Ayarlar ayrı. Rollere göre görünürlük azalır. Lisans/rol erişimi yalnız menüde değil route/kısayol/IPC'de de denetlenir.
 
 Her modül başlığında işle ilgili durum bulunur; genel uyarılar için açılabilir durum merkezi vardır. Normal durumda ekranı kaplayan bir servis panosu yok. Aktif personel, işletme ve kilitle eylemi kabukta bulunur; logout, kilit ve vardiya kapatma ayrı işlemlerdir.
 

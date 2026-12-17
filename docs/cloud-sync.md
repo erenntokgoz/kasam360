@@ -2,7 +2,7 @@
 
 # Bulut eşitleme sözleşmesi
 
-İşletme verisinin asıl yeri MongoDB Atlas'taki işletme kümesidir (üyelik ve lisans anahtarı ayrı hesap kümesindedir); kasadaki SQLite hız için yerel kopyadır. Kasa önce yerele yazar, ardından işlemleri sırayla buluta gönderir. Uygulama: `backend/api/src/sync/`. Site `/api/desktop/:path*` isteklerini API'ye yönlendirdiği için uçlar `/api/desktop/sync/...` altındadır.
+İşletme verisinin asıl yeri bulut API'nin işletme veritabanıdır (hedef: SQL Server; üyelik ve lisans anahtarı hesap verisidir); kasadaki SQLite hız için yerel kopyadır. Kasa önce yerele yazar, ardından işlemleri sırayla buluta gönderir. Sunucu sözleşmesi: `docs/contracts/cloud-api-endpoints.md`. Site `/api/desktop/:path*` isteklerini API'ye yönlendirdiği için uçlar `/api/desktop/sync/...` altındadır.
 
 ## Kimlik doğrulama
 
@@ -13,7 +13,7 @@ Her istekte iki başlık gönderilir:
 
 Anahtarın sahibi hesaptır. Bir hesap tek bir işletme kiracısına bağlanır: ilk `push` isteğindeki `tenantId` hesaba bağlanır, sonra başka kiracı kabul edilmez. Bir kiracı da yalnız bir hesaba bağlı olabilir.
 
-Cihaz lisansı, kasanın `/api/desktop/license` ile aldığı son belgeye göre değerlendirilir; sunucu 360 Labs'a her istekte sormaz.
+Cihaz lisansı, kasanın `/api/desktop/license` ile aldığı son belgeye göre değerlendirilir; sunucu ticari kayda her istekte sormaz.
 
 | Uç | Lisans koşulu |
 |---|---|

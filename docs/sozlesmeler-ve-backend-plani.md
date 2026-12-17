@@ -4,25 +4,16 @@
 
 **Amaç:** Üç uygulamanın aynı müşteri, işletme, abonelik ve erişim gerçeğini kullanması; finans ve verinin güvenle korunması.
 
-**Mimari/teknoloji:** Labs Rust/SQLite ticari kayıt sahibi; Hono/MongoDB hesap ve bulut sınırı; Rust/SQLite cihaz operasyon motoru. Servisler arası tek transaction varmış gibi davranılmaz: outbox/inbox, idempotency, sürüm ve mutabakat kullanılır. Mevcut altyapı genişletilir; baştan backend yazımı hedef değildir.
 
-**Dosya yolu kuralı:** “API yeni” `.ts` dosyalarının kökü `kasam360/backend/api/src/`; “Labs yeni” `.rs` dosyalarının kökü kardeş depo `360labs/src/`. Rust cihaz servisleri `kasam360/backend/src/services/`, komutlar `kasam360/backend/src/commands/` altında kalır. Yeni test dosyası ilgili modülün yanında; Rust test modülü mevcut crate test kaydına eklenir.
 
 ## Bağlayıcı veri sahipliği
 
 | Veri | Tek yazma otoritesi | Diğer tarafların görevi |
 |---|---|---|
-| Hesap, doğrulama, Google bağlantısı, web session | Hesap API / account MongoDB | Labs API üzerinden görür; ikinci parola deposu oluşturmaz |
-| İşletme kimliği ve kullanıcı üyeliği | Hesap API | Labs'ta `tenantId` ile ticari işletme karşılığı; yerel cihaz aynı kimliği taşır |
-| Ürün, paket sürümü, fiyat, ödeme eşlemesi, abonelik, manuel hak | Labs | API yetkili projeksiyonu sunar; web bağımsız fiyat üretmez |
-| Cihaz tahsisi/sınırı/iptali ve ticari entitlement | Labs, API üzerinden | API kimlik ve üyeliği denetler, sonucu cache/projeksiyona alır |
-| İmzalı cihaz lisansı | Hesap API; Labs entitlement kaynağından | Rust imzayı, cihazı, tenant'ı, zamanı ve politikayı doğrular |
-| Sipariş, ödeme, stok, vardiya, audit | Yerel Rust transaction motoru | Bulut replika/yedek/aktarım; Labs finans satırını doğrudan değiştiremez |
 | Personel, PIN PHC, yerel rol, ürün/reçete, masa, işletme ayarları | İşletmenin yerel işlem otoritesindeki Rust motoru | Yetkili cihazlara güvenli replika; web hesabından bağımsız ikinci personel kaydı oluşturulmaz |
-| Destek ticket ve müşteri mesajı | Labs | API müşteri tenant/hesap yetkisini doğrulayarak köprü olur |
 | Bildirim | Kaynak olayı üreten servis | Her uygulama kendi alıcısının görünümünü/okunmasını tutar; çözülme kaynakta |
 
-Mongo işletme verileri içinde mevcut sync şemasının hangi parçasının ana kayıt, hangisinin replika olduğu C02'de belgelenir. Labs SQLite'tan API Mongo'ya doğrudan sorgu yapılmaz. E-posta iletişim adresidir; tenant/abonelik eşleme anahtarı değildir.
+E-posta iletişim adresidir; tenant/abonelik eşleme anahtarı değildir.
 
 ## Yeni ortak kontrat: v1
 
@@ -46,7 +37,7 @@ Tarih/süreler UTC RFC3339; işletme raporu timezone ayrı. Paket fiyatı üzeri
 
 ## Önerilen API yüzeyi
 
-Bu yollar **yeni hedef sözleşmedir**; mevcut oldukları varsayılmaz. C01 mevcut route haritasını çıkarıp çakışan adları tek kez uyumlaştırır. Müşteri çağrıları API'ye gider; Labs servis anahtarı tarayıcıya verilmez.
+Bu yollar **yeni hedef sözleşmedir**; mevcut oldukları varsayılmaz. C01 mevcut route haritasını çıkarıp çakışan adları tek kez uyumlaştırır.
 
 | Yol | Yetki / sonuç |
 |---|---|
@@ -62,14 +53,13 @@ Bu yollar **yeni hedef sözleşmedir**; mevcut oldukları varsayılmaz. C01 mevc
 | `POST /v1/device-authorizations` | Cihazın oluşturduğu challenge → süreli kullanıcı kodu, henüz hak yok |
 | `POST /v1/device-authorizations/:id/approve` | Web oturumunda OWNER + tenant; tek kullanımlı onay |
 | `POST /v1/device-authorizations/:id/exchange` | Cihaz challenge kanıtı → cihaz kimliği/lisans; rate limit |
-| `POST /v1/tenants/:tenantId/devices/:deviceId/revoke` | OWNER veya yetkili Labs; denetimli iptal |
 | `GET /v1/tenants/:tenantId/notifications` | Alıcı + tenant kapsamı; görülme/çözülme ayrı |
 | `POST /v1/tenants/:tenantId/support/tickets` | Yetkili hesap; idempotency; açık müşteri mesajı |
 | `GET /v1/tenants/:tenantId/support/tickets` | Yetkili hesap; cursor pagination, durum filtresi; sadece müşteri görünür alanlar |
 | `GET /v1/tenants/:tenantId/support/tickets/:ticketId` | Aynı tenant; müşteri mesajları, durum ve görünür ekler; iç not yok |
 | `POST /v1/tenants/:tenantId/support/tickets/:ticketId/messages` | Yetkili hesap; idempotency, doğrulanmış metin/ek referansı; iç not türü kabul edilmez |
 
-Labs iç uçları `internal/v1` altında ayrı auth/mTLS veya rotasyonlu servis kimliği ile korunur. Webhook route sağlayıcıya özgü olur; raw body imzası, ortam ve replay kontrolü uygulanır. Adlar C01 sözleşme dosyasında dondurulur; iki ajan birbirinden farklı yol üretemez.
+Webhook route sağlayıcıya özgü olur; raw body imzası, ortam ve replay kontrolü uygulanır. Adlar C01 sözleşme dosyasında dondurulur; iki ajan birbirinden farklı yol üretemez.
 
 ## Erişim ve lisans politikası
 
@@ -87,7 +77,7 @@ Labs iç uçları `internal/v1` altında ayrı auth/mTLS veya rotasyonlu servis 
 
 Başlangıç offline bütçesi son başarılı yenilemeden en fazla 72 saat; `offlineUntil=min(issuedAt+72h, paidUntil)`. Aktif lisans 6 saatte bir ve bağlantı geri geldiğinde yenilenir; jitter/backoff eklenir. Değişiklik yayılımı online cihazda hedef 60sn; lease yenilenmesi bunu ayrıca desteklemelidir. Saat geriye alınması ve timezone farkı C06 testiyle kapatılır; offline iptalin mutlak anlık garantisi verilmez.
 
-Online cihaz 60sn aralıkla küçük entitlement revision kontrolü yapar; revision değişirse 6 saatlik normal yenileme zamanını beklemeden yeni lisansı ister. İstekler jitter/backoff taşır. Labs erişilemiyorsa API eski projeksiyondan her seferinde yeni 72 saat üretemez: mevcut imzalı lease'in son tarihi korunur, yeni hak verilmez. 72 saat hesabının başlangıcı kaynağı doğrulanmış grant yenilemesidir; salt API cache okuması değildir.
+Online cihaz 60sn aralıkla küçük entitlement revision kontrolü yapar; revision değişirse 6 saatlik normal yenileme zamanını beklemeden yeni lisansı ister. İstekler jitter/backoff taşır. 72 saat hesabının başlangıcı kaynağı doğrulanmış grant yenilemesidir; salt API cache okuması değildir.
 
 **Kapanış modu:** Yetki bittiği anda daha önce commit edilmiş açık sipariş satırları ve tutarları üst sınırdır. Yeni masa/sipariş/satır açılmaz, mevcut satır miktarı veya toplamı artırılamaz. Yetkili iptal/azaltma, mevcut kalan tutarı tahsil etme, fiş ve kayıt okuma mümkündür; fiyat snapshot'ı değişmez. Başlamış ödeme aynı operationId ile tamamlanır/sorgulanır, yeni tahsilat gibi tekrar edilmez. Bu mod sınırsız yeni satış için eski siparişi kullanma yolu olamaz. Bozuk imza veya güvenlik iptali kapanış modunu otomatik açmaz; güvenli kurtarma ayrı yetki sınırıdır.
 
@@ -131,16 +121,15 @@ Lisans kurtarma grant'i operasyonel session veya yeni OWNER yaratmaz. Kayıp PIN
 
 ## C01 — Mevcut sözleşmeleri çıkar ve yenilerini dondur
 
-Bağımlılık: Q01. Dosyalar: `backend/api/src/{app,index,license,desktopLicense,customerProvisioning}.ts`, `backend/src/commands.rs`, `360labs/src/main.rs`; yeni `docs/contracts/{api,events,ownership}.md`, `backend/api/src/contracts/`.
+Bağımlılık: Q01.
 
 - [ ] Mevcut route/IPC/DTO ve çağıranlarını listele; yukarıdaki hedeflerle alan ve yetki farklarını yaz. Sessiz API değişikliği yapma.
 - [ ] Para, kimlik, saat, hata, idempotency ve pagination kurallarını şema halinde tanımla; geçerli/geçersiz örnek ekle. TypeScript `any` kullanma.
-- [ ] Yeni route'a geçişte eski tüketiciyi adaptörle koru; kaldırma sürümünü kaydet. Kontrat fixture'ı hem API hem Labs testinde kullanılır.
 - [ ] Kabul testi: `contract_rejects_fractional_cents_and_unknown_feature`; 1.5 cents, taşan sayı, bilinmeyen enum ve tenant'sız mutasyon reddedilir. Eklenmiş schemaVersion tüketicide yanlış yorumlanmaz.
 
 ## C02 — Hesap, işletme ve üyelik ayrımını tamamla
 
-Bağımlılık: C01. Dosyalar: `backend/api/src/lib/{mongo,auth}.ts`, `customerProvisioning.ts`, `sync/store.ts`; yeni `tenantMembership.ts`, `tenantMembership.test.ts`.
+Bağımlılık: C01.
 
 - [ ] `user_id` unique sync tenant varsayımını üyelik modeliyle karşılaştır. Bir hesap→birden fazla işletme ve bir işletme→birden fazla yetkili için migration tasarla; çoklu şube özelliğiyle üyelik modelini karıştırma.
 - [ ] Mevcut hesabı ve lisansı yeni `tenantId`'ye bağla; e-posta değişince üyelik kaybolmasın. OWNER oluşturma tekrarı tek tenant döndürsün.
@@ -149,41 +138,37 @@ Bağımlılık: C01. Dosyalar: `backend/api/src/lib/{mongo,auth}.ts`, `customerP
 
 ## C03 — Sürümlü paket ve entitlement modeli
 
-Bağımlılık: C01/C02. Dosyalar: `360labs/src/{packages,features,licenses,variants}.rs`, yeni migration ve paket test modülü; API yeni `catalog.ts`, `entitlements.ts`.
+Bağımlılık: C01/C02.
 
 - [ ] Draft/published/retired paket ve değişmez fiyat sürümleri; 11 feature key için desteklenen platform ve hazır olma bilgisi ekle. Kapalı/geliştirilmemiş özellik satılamaz.
 - [ ] Paket yayını için fiyat, dönem, vergi davranışı, cihaz limiti, feature anahtarları ve ödeme mapping doğrula. Eksik mapping varsa yalnız önizleme; satın alınabilir yayın yok.
 - [ ] Abonelik satın aldığı sürüme bağlı kalır; yeni fiyat eski müşteriyi sessizce değiştirmez. Manuel hak süre/neden/veren aktörle ayrı kayıttır; billing olayı manuel hakkı yanlışlıkla silmez.
 - [ ] Tek entitlement hesaplayıcı kullan; global güvenlik kapaması > ürün kullanılabilirliği > abonelik/manuel hak birleşimi > kullanıcı rolü. Bilinmeyen bayrak deny; cihaz limiti politikası tek yerde.
-- [ ] Test: `published_package_is_immutable`, `new_price_keeps_existing_subscription`, `manual_grant_survives_renewal`, `unknown_feature_denied`. Katalogdan Labs secret'ı sızmaz.
 
 ## C04 — Ödeme ve webhook işleme
 
-Bağımlılık: C03; sağlayıcı kararı canlı için gerekli. Dosyalar: `360labs/src/{billing,variants,integrations}.rs`; yeni `billing_events.rs`, `billing_reconciliation.rs`; API yeni `checkout.ts`, `checkout.test.ts`.
+Bağımlılık: C03; sağlayıcı kararı canlı için gerekli.
 
 - [ ] Mevcut sağlayıcı adaptörünü incele; checkout yaratma/iptal/iade/portal kabiliyetlerini doğrula. Ödeme sayfasını sağlayıcıda tut; kart verisi uygulama logu/DB'sine girmez.
 - [ ] Quote sunucuda hesaplanır; kısa ömürlü ve tenant'a bağlıdır. İstemcinin fiyatı/plan adı kabul edilmez. Checkout idempotency anahtarı `tenantId+operation+key`, payload hash'i ile saklanır; aynı anahtar/farklı payload 409.
 - [ ] Webhook raw body imzası doğrulanır; sağlayıcı olayı durable inbox'a yazılır; `provider+environment+eventId` unique. Test olayı production entitlement değiştiremez (B11).
-- [ ] Inbox işleyicisi abonelik, entitlement ve outbox kaydını aynı Labs transaction'ında değiştirir. Retry/backoff, dead-letter görünümü ve yetkili replay bulunur. Kabul yanıtından sonra süreç kapanırsa olay kaybolmaz.
 - [ ] Sırası değişen olaylarda sağlayıcı revision/updatedAt ve gerekirse sağlayıcıdan son durum sorgusu kullan; geç gelen eski olay durumu geriye alamaz. Sadece webhook'a güvenmeyen periyodik mutabakat ekle.
 - [ ] Test: `duplicate_webhook_creates_one_subscription`, `old_event_cannot_reactivate_cancelled`, `test_event_cannot_grant_production`, `checkout_price_tamper_rejected`, `crash_after_inbox_recovers`. Sağlayıcı sandbox gerçek akışı ayrıca kaydet.
 
 ## C05 — Abonelik yaşam döngüsü
 
-Bağımlılık: C04. Dosyalar: Labs yeni `subscription_policy.rs`, ilgili billing modülleri; API yeni `subscriptions.ts`; yeni `docs/contracts/subscription-policy.md`.
+Bağımlılık: C04.
 
 - [ ] Durumlar: pending/active/past_due/canceled/expired/refunded/suspended; provider raw durumu ayrı sakla. Durum geçişini olay/neden/zamanla tabloya dök.
 - [ ] Önerilen ilk sürüm: yükseltme ve düşürme dönem sonunda; anında oransal ücretlendirme ancak ayrı hesap ve iade testleri tamamlanırsa açılır. Portal etki ve yürürlük tarihini satın almadan önce gösterir.
 - [ ] Düşük cihaz limitine geçişte kullanıcı aktif tutulacak cihazları seçer; kendiliğinden rastgele cihaz silinmez. Kapanacak özellikler ve devam eden işler önizlenir.
 - [ ] Yenileme başarısız, iptal talebi, dönem sonu, geri ödeme ve chargeback için erişim politikasını ayrı tanımla; manuel iade asıl provider işlemiyle mutabık olmalı.
-- [ ] Test: `cancel_preserves_access_until_period_end`, `downgrade_requires_device_resolution`, `refund_does_not_duplicate_or_delete_sales`, `pending_return_does_not_activate`. Web/Labs/desktop aynı UTC sınırında aynı statüyü üretir.
 
 ## C06 — Cihaz ve lisansın gerçek güvenlik sınırı
 
-Bağımlılık: C03/C05. Dosyalar: `backend/api/src/{license,desktopLicense}.ts`, `backend/src/services/license.rs`, `backend/src/commands/license_commands.rs`, `desktop/src/stores/licenseStore.ts`; yeni backend erişim politika modülü/testleri.
+Bağımlılık: C03/C05.
 
 - [ ] Cihaz eşleme kodu kısa ömürlü, tek kullanımlı, tahmin denemesi sınırlı; tarayıcı dönüş URL'si allowlist. Device token güvenli yerel depoda; frontend/log/URL içinde kalıcı token yok.
-- [ ] Cihaz limiti tahsisini Labs transaction'ında yap; eşzamanlı iki kayıt son slotu birlikte alamaz. İptal ve yeniden kurulum politikasını cihaz detayı ekranıyla bağla.
 - [ ] Lisans v2 imza/tenant/device/keyId/zaman doğrula; mevcut v1 için süreli uyumluluk planı yaz. Anahtar rotasyonunda eski geçerli cihaz bir anda kilitlenmez.
 - [ ] `VITE_LICENSE_ENFORCED` üretimde bypass sağlayamaz. Yetki kontrolünü Rust komut/servis sınırına koy; menü, route, kısayol ve IPC aynı kararı uygular.
 - [ ] Kapanış/salt okunur modunu tek dev LicenseGate yerine işlem bazlı uygula. Saati geriye alma için son güvenilir server zamanı ve monotonic elapsed yaklaşımını test et; yeniden başlatma belirsizliğinde fail-closed yazma politikası.
@@ -191,7 +176,7 @@ Bağımlılık: C03/C05. Dosyalar: `backend/api/src/{license,desktopLicense}.ts`
 
 ## C07 — Yerel ağ, bulut ve kurtarma tutarlılığı
 
-Bağımlılık: C02/C06. Dosyalar: `backend/src/services/{cloud_sync,lan_sync}/`, `backend/api/src/sync/`, `desktop/src/features/patron/settings/CloudSyncSettings.tsx`.
+Bağımlılık: C02/C06.
 
 - [ ] LAN eşitlemesi, bulut aktarımı, lisans erişimi ve yedek durumunu ayrı sözleşmelerle göster. “Yerelde hazır” bulutta güncel demek değildir.
 - [ ] Outbox kalıcı, opId unique, retry idempotent; sunucu kabulünden önce yerel kaydı düşürme. Cursor kaybı/yeniden başlatma/tekrarlı batch senaryolarını işle.
@@ -201,7 +186,7 @@ Bağımlılık: C02/C06. Dosyalar: `backend/src/services/{cloud_sync,lan_sync}/`
 
 ## C08 — Ortak uyarı sistemi
 
-Bağımlılık: C01. Dosyalar: Labs `notifications.rs`, `desktop/src/services` yerine mevcut store/feature yapısına uygun yeni `desktop/src/stores/notificationStore.ts`; API yeni `notifications.ts`; `docs/contracts/events.md`.
+Bağımlılık: C01.
 
 - [ ] Olay kodları: payment_failed, subscription_expiring, device_limit, license_denied, sync_blocked, backup_failed, setup_incomplete, support_reply. Her biri severity/recipient/CTA/dedupKey/resolutionOwner taşır.
 - [ ] `seenAt`, `acknowledgedAt`, `resolvedAt` ayrı; kaynak olay çözülürse ilgili uyarı kapanır. Tekrar oluşum yeni occurrence; aynı sürekli arıza spam üretmez.
@@ -221,19 +206,16 @@ Bağımlılık: Q01; frontend yeniden yazımından önce temel testler kaydedili
 
 ## C10 — Silme, dışa aktarım ve veri yaşam döngüsü
 
-Bağımlılık: C02/C07. Dosyalar: API `lib/{mongo,auth}.ts`; yeni `accountDeletion.ts`, `accountDeletion.test.ts`; backend yedek/dışa aktarım servisleri.
+Bağımlılık: C02/C07.
 
 - [ ] Profil silme, işletmeden ayrılma, abonelik iptali ve işletme kapatma ayrı akış. Son OWNER hesabının silinmesi sahiplik devri/işletme kapanış kararı olmadan işletmeyi sahipsiz bırakmaz.
-- [ ] Mongo hesap ve işletme kümeleri arasında tek transaction yok; silme iş akışı durum/milestone/retry ile tutulur. Her adım tekrar güvenli; başarısız cleanup gözlenebilir.
 - [ ] Saklama gerektiren finans kayıtları ve yerel cihaz verisi için ürün/satıcı kararı al; uygulama “hesap silindi, her veri her yerde silindi” diyemez. Export tenant doğrulamalı ve kısa ömürlü indirme ile sunulur.
 - [ ] Test: `last_owner_cannot_orphan_tenant`, `delete_retry_resumes_after_second_cluster_failure`, `export_excludes_other_tenant`, `account_deletion_does_not_silently_erase_local_ledger`.
 
 ## C11 — Güvenlik sertleştirmesi
 
-Bağımlılık: C01/C02. Dosyalar: API auth/config/middleware; Labs `main.rs`, `team.rs`, `account.rs`, integrations; yeni `docs/security-threat-model.md`.
+Bağımlılık: C01/C02.
 
-- [ ] Gerçek saldırı yüzeyi çıkar: web auth, OAuth redirect, cihaz eşleme, webhook, Labs session, IMAP/SMTP, attachment, LAN keşfi, güncelleme, yedek. Bulgu/şüphe ayrımını koru.
-- [ ] Labs yönetici MFA, kurtarma kodu, oturum iptali ve riskli işlemde yeniden doğrulama; login rate limit hesap+IP, ölçeklenince paylaşılan store. Cookie/CORS/CSRF/origin/HTTPS politikaları testle doğrulanır.
 - [ ] Tenant ve platform RBAC server-side; SQL parametreli, output escaping, e-posta HTML sanitization, dosya türü/boyutu, path traversal, SSRF ve secret redaction kontrolleri.
 - [ ] Secret'lar frontend/env bundle'a girmez; anahtar rotasyonu, least-privilege DB kullanıcıları, bağımlılık taraması ve CI secret scan kurulur.
 - [ ] Test: `support_role_cannot_change_billing`, `cross_origin_mutation_denied`, `mail_html_cannot_execute_script`, `logs_redact_tokens`, `mfa_required_for_admin`. Statik inceleme penetrasyon testi yerine sunulmaz; açık yüksek riskler G4'ü bloklar.

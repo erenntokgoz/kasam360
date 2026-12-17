@@ -1,6 +1,6 @@
 # Ekran ve bileşen envanteri (taslak, Q01 öncesi)
 
-Durum: **taslak**. Q01 başlangıç kaydı (`docs/acceptance/baseline.md`) henüz yok; bu belge yalnız kaynak koddan salt okunur çıkarıldı. D01 tamamlandı sayılmaz: durum sütunları (yükleniyor/boş/hata/yetkisiz/offline/uzun veri) ekranlar Q01 ortamında açılıp doğrulanınca doldurulacak. Labs (`../360labs/`) bu taslağa dahil değil.
+Durum: **taslak**. Q01 başlangıç kaydı (`docs/acceptance/baseline.md`) henüz yok; bu belge yalnız kaynak koddan salt okunur çıkarıldı. D01 tamamlandı sayılmaz: durum sütunları (yükleniyor/boş/hata/yetkisiz/offline/uzun veri) ekranlar Q01 ortamında açılıp doğrulanınca doldurulacak.
 
 Kaynak: `desktop/src/app/App.tsx`, `desktop/src/lib/roleAccess.ts`, `desktop/src/features/**`, `web/src/app/**`, `web/src/components/**`.
 

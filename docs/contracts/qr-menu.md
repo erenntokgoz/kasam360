@@ -1,15 +1,15 @@
 # QR menü sözleşmesi — `kasam360.qrmenu.v1`
 
-Durum: API ve Labs tarafı uygulandı (`backend/api/src/qrMenu/`, `360labs/src/qr_menu.rs`). Masaüstü yayınlama istemcisi ve public menü sayfası (`menu.kasam360.com.tr/{slug}`) bu sözleşmeyi kullanacak ayrı işlerdir; henüz yoktur. İlk sürüm yalnız gösterimdir: sipariş, sepet, ödeme veya müşteri verisi yoktur.
+Durum: sözleşme; sunucu tarafı planlanan .NET + EF Core + SQL Server API ile uygulanacaktır (`docs/contracts/cloud-api-endpoints.md`). Masaüstü yayınlama istemcisi ve public menü sayfası (`menu.kasam360.com.tr/{slug}`) bu sözleşmeyi kullanır. İlk sürüm yalnız gösterimdir: sipariş, sepet, ödeme veya müşteri verisi yoktur.
 
 Kararlar:
 
 - Masaüstü local-first kalır; menüyü API'ye yayınlar. Ürün açıklaması ve görseli masaüstünden düzenlenir.
-- Public adres `menu.kasam360.com.tr/{slug}`. Slug'ı yalnız Labs yöneticisi atar; işletme (OWNER dahil) değiştiremez, API'de işletme tarafı slug yazan uç yoktur.
+- Public adres `menu.kasam360.com.tr/{slug}`. Slug'ı yalnız platform yöneticisi atar; işletme (OWNER dahil) değiştiremez, API'de işletme tarafı slug yazan uç yoktur.
 - Menü ancak üç koşul birlikte sağlanırsa görünür: slug atanmış ve açık, menü yayınlanmış, işletmenin etkin hakkında `feat_qr_menu` var. Biri eksikse public uç `404` verir (fail-closed). Hak doğrulanamıyorsa da `404`.
 - Tutarlar tamsayı kuruştur (`priceCents`); float yoktur.
 
-Kimlik kuralları: JSON alanları camelCase. Tüm Mongo kayıtları `tenant_id` taşır ve her sorgu `tenant_id` ile süzülür (business kümesi; koleksiyonlar `qr_menu_slug`, `qr_menu_publication`, `qr_menu_image`).
+Kimlik kuralları: JSON alanları camelCase. Tüm kayıtlar `tenant_id` taşır ve her sorgu `tenant_id` ile süzülür (tablolar `qr_menu_slug`, `qr_menu_publication`, `qr_menu_image`).
 
 ## Uçlar
 
@@ -20,7 +20,6 @@ Kimlik kuralları: JSON alanları camelCase. Tüm Mongo kayıtları `tenant_id` 
 | `PUT /api/desktop/tenants/{tenantId}/menu/images` | Masaüstü | Görsel yükle (içerik-adresli) |
 | `GET /public/menu/{slug}` | Yok | Yayınlanmış menü |
 | `GET /public/menu/{slug}/images/{sha256}.webp` | Yok | Yayınlanmış menünün görseli |
-| `PUT /internal/labs/qr-menu/{tenantId}/slug` | Labs | Slug ata / değiştir / kapat |
 
 ### Masaüstü kimliği
 
@@ -29,7 +28,7 @@ Mevcut tenant sync / cihaz lisansı mekanizması aynen kullanılır, atlama yokt
 - `Authorization: Bearer lk_…` (lisans anahtarı) ve `x-device-id`.
 - Anahtar sahibi e-postası doğrulanmış olmalı; geçersiz anahtar `401 INVALID_KEY`, doğrulanmamış e-posta `403 EMAIL_NOT_VERIFIED`, geçersiz cihaz kimliği `400 INVALID_DEVICE`.
 - Cihaz bu `tenantId` için lisanslanmış ve `active` olmalı (`assessForTenant`): `DEVICE_REVOKED`, `DEVICE_NOT_LICENSED`, `LICENSE_BLOCKED`, süresi dolmuşsa `LICENSE_INACTIVE` (hepsi `403`). Cihaz başka işletmeye bağlıysa o işletmeye yazamaz; bu yüzden başka tenant'a yazma `403 DEVICE_NOT_LICENSED` ile reddedilir.
-- `feat_qr_menu` yayınlama ve görsel yükleme için de gerekir: yoksa `403 FEATURE_NOT_ENTITLED`; Labs hak okuması başarısızsa `503 UPSTREAM_UNAVAILABLE`.
+- `feat_qr_menu` yayınlama ve görsel yükleme için de gerekir: yoksa `403 FEATURE_NOT_ENTITLED`; Hak okuması başarısızsa `503 UPSTREAM_UNAVAILABLE`.
 - Tüm yanıtlar `Cache-Control: no-store`. Hata gövdesi `{code,message}`.
 
 ### Menü yayınlama — `PUT /api/desktop/tenants/{tenantId}/menu`
@@ -67,7 +66,7 @@ Yanıt `200` (değişsin ya da değişmesin):
 { "tenantId": "tnt_…", "version": 7, "etag": "\"sha256-…\"", "changed": true, "slug": "kafe-x", "publicPath": "/kafe-x" }
 ```
 
-Idempotency: sunucu görselleri dışındaki içeriği kanonik JSON'a (kategori ve ürünler `sortOrder` sonra `id` ile sıralı, anahtar sırası sabit) çevirip sha256 alır; `etag` budur. Aynı içerik tekrar yayınlanırsa `changed:false` döner, `version` ve yayın zamanı değişmez. Farklıysa `version` +1 olur. Sürüm artışı Mongo transaction'ında tek `qr_menu_publication` belgesinin (`tenant_id` tekil) güncellenmesidir; iki cihaz yarışırsa son transaction kazanır ve sürümler tekil artar. `slug` henüz atanmamışsa `null`; menü saklanır, public yok.
+Idempotency: sunucu görselleri dışındaki içeriği kanonik JSON'a (kategori ve ürünler `sortOrder` sonra `id` ile sıralı, anahtar sırası sabit) çevirip sha256 alır; `etag` budur. Aynı içerik tekrar yayınlanırsa `changed:false` döner, `version` ve yayın zamanı değişmez. Farklıysa `version` +1 olur. Sürüm artışı veritabanı transaction'ında tek `qr_menu_publication` belgesinin (`tenant_id` tekil) güncellenmesidir; iki cihaz yarışırsa son transaction kazanır ve sürümler tekil artar. `slug` henüz atanmamışsa `null`; menü saklanır, public yok.
 
 ### Durum — `GET /api/desktop/tenants/{tenantId}/menu/status`
 
@@ -84,7 +83,7 @@ Idempotency: sunucu görselleri dışındaki içeriği kanonik JSON'a (kategori 
 
 ### Public okuma — `GET /public/menu/{slug}`
 
-Kimlik yoktur. `404` (gövde `{code:'NOT_FOUND'}`, `Cache-Control: public, max-age=15`) şu durumların hepsinde aynıdır: slug biçimsiz/atanmamış, slug kapalı, menü hiç yayınlanmamış, işletmenin etkin hakkında `feat_qr_menu` yok, hak doğrulanamıyor (Labs ulaşılamaz ve son doğrulanmış olumlu sonuç 10 dakikadan eski). Neden ayırt edilmez.
+Kimlik yoktur. `404` (gövde `{code:'NOT_FOUND'}`, `Cache-Control: public, max-age=15`) şu durumların hepsinde aynıdır: slug biçimsiz/atanmamış, slug kapalı, menü hiç yayınlanmamış, işletmenin etkin hakkında `feat_qr_menu` yok, hak doğrulanamıyor (hak servisi ulaşılamaz ve son doğrulanmış olumlu sonuç 10 dakikadan eski). Neden ayırt edilmez.
 
 `200`:
 
@@ -103,20 +102,9 @@ Kimlik yoktur. `404` (gövde `{code:'NOT_FOUND'}`, `Cache-Control: public, max-a
 - Başlıklar: `ETag` (yayın etag'i), `Cache-Control: public, max-age=30, stale-while-revalidate=60`, `Access-Control-Allow-Origin: *`, `X-Content-Type-Options: nosniff`. `If-None-Match` eşleşirse `304`.
 - Görsel: `GET /public/menu/{slug}/images/{sha256}.webp` aynı üç koşulu denetler ve yalnız **yayınlanmış menüde kullanılan** görseli verir (yüklenip yayına girmemiş görsel `404`). `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. İçerik-adresli olduğu için immutable güvenlidir; hak sonradan kapanırsa önbelleğe girmiş kopyalar süresi dolana kadar görünebilir (bilinen sınır).
 
-### Slug ataması — `PUT /internal/labs/qr-menu/{tenantId}/slug`
+### Slug ataması
 
-Labs ↔ API kanalı: mevcut `/internal/labs/customers` ile aynı sır (`LABS_CUSTOMER_SECRET`, `Authorization: Bearer`), sabit zamanlı karşılaştırma; sır yoksa/32 karakterden kısaysa uç hiç bağlanmaz. Gövde en çok 1 KiB.
-
-İstek: `{ "slug": "kafe-x", "enabled": true }`.
-
-- Slug kuralı: `^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$` yani 3-40 karakter, yalnız `a-z 0-9 -`, baş/son tire yok, `--` yok. Rezerve adlar reddedilir: `www api admin menu labs app mail smtp imap ftp web panel portal desk kasam kasam360 360labs support destek login giris kayit static assets cdn status health public internal test dev staging demo` ve `xn-` ile başlayanlar. Aynı liste Labs'ta da uygulanır (iki yerde savunma).
-- Tenant API'de aktif olmalı (`tenant` kaydı), yoksa `404 TENANT_NOT_FOUND`.
-- Tek işletme tek slug: yeni slug eskisini serbest bırakır (basılı QR'lar eski adreste `404` verir; Labs bunu uyarır). `enabled:false` slug'ı işletmede tutar ama public'i kapatır. Aynı slug başka işletmedeyse `409 SLUG_TAKEN` (tekil dizin son otoritedir). Aynı istek tekrarı idempotenttir.
-- `200 { "tenantId", "slug", "enabled" }`. Geçersiz gövde/slug `422 INVALID_SLUG`, rezerve `422 SLUG_RESERVED`.
-
-### Labs
-
-Yönetici panelinde `İşletme Hakları` sayfasındaki işletme kartında "QR menü adresi" bölümü: ata/değiştir (`POST /urunler/{id}/kiracilar/{tenant}/qr-menu`, alanlar `slug`, `enabled` = `on`/`off`). Labs önce API'ye iletir (benzersizlik otoritesi API'dir); başarı olursa kendi kaydını (`qr_menu_addresses`, ürün+işletme tekil, ürün+slug tekil) ve denetim kaydını (`audit_events`, eylem `qr_menu.slug_set`) tek işlemde yazar. API ulaşılamıyor/reddediyorsa Labs kaydı değişmez ve hata sayfada gösterilir. Çakışma, rezerve ad ve biçim hataları kullanıcıya ayrı ayrı bildirilir. Labs, API adresini `KASAM_CUSTOMER_ORIGIN` ve `KASAM_CUSTOMER_SECRET` ile bulur.
+Slug ataması iç yönetim işidir ve bu sözleşmenin dışındadır; işletme tarafında slug yazan uç yoktur. Kurallar: `^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$` (3-40 karakter, yalnız `a-z 0-9 -`, baş/son tire yok, `--` yok); rezerve adlar (`www api admin menu app mail support login static assets cdn status health public internal test dev staging demo` ve `xn-` ile başlayanlar) reddedilir. Tek işletme tek slug; slug tekildir (çakışma `409 SLUG_TAKEN`). `enabled:false` slug'ı işletmede tutar ama public'i kapatır.
 
 ## Sınırlar ve bilinen eksikler
 

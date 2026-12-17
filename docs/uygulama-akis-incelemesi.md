@@ -8,11 +8,10 @@ Bu rapor mevcut uygulamaların bağımsız incelemesidir. Önceki planlar, tamam
 
 **İşi devralacak Claude/Codex önce [Ürünü tamamlama ve satışa hazırlama planını](uygulama-tamamlama-plani.md) okumalı.** Bu rapor mevcut durumun kanıt kaydıdır; ana plan ise yeni ürün kararlarını, bağımlılıkları ve tamamlanma koşullarını belirler.
 
-Kullanıcının kesin kararı: **defter/adisyon kâğıdı/el yazısı görsel teması uygulanmayacak.** Önceki tasarım değerlendirmesindeki defter diline dönme iması geri çekildi. Web, desktop ve 360 Labs frontend'leri yeni bir tasarım sistemiyle yeniden kurulacak; mevcut backend'in doğrulanmış iş kuralları korunarak eksikleri tamamlanacak. Sonrasında aynı ürün ailesinde mobil geliştirilecek.
+Kullanıcının kesin kararı: **defter/adisyon kâğıdı/el yazısı görsel teması uygulanmayacak.** Önceki tasarım değerlendirmesindeki defter diline dönme iması geri çekildi. Sonrasında aynı ürün ailesinde mobil geliştirilecek.
 
 - [Tasarım, kullanıcı hissi ve tüm ekranların görsel kabulü](tasarim-ve-deneyim-plani.md)
 - [Ortak veri, ödeme, abonelik, lisans ve backend sözleşmeleri](sozlesmeler-ve-backend-plani.md)
-- [360 Labs yönetim, paket, müşteri, gelen kutusu ve güvenlik işleri](labs-tamamlama-plani.md)
 - [Yeni web sitesi, müşteri portalı, SEO/GEO ve satın alma akışı](web-tamamlama-plani.md)
 - [Desktop giriş/kilit, POS ve tüm yönetim ekranları](desktop-tamamlama-plani.md)
 - [Mobil, mağazalar, imzalı yükleyici ve production hazırlığı](mobil-ve-yayin-plani.md)
@@ -24,7 +23,7 @@ Bu planlar uygulanmış iş değildir. B01–B23 bulgularının hangi görev ve 
 
 Üç uygulamada kullanılabilir parçalar var; ancak müşteri edinme, paket satın alma, lisanslama, cihaz etkinleştirme ve işletme yönetimi henüz tek, tamamlanmış hizmet akışı oluşturmuyor. Mevcut durum üretime hazır kabul edilemez. Öncelikli eksik yeni veritabanı açılması değil, uygulamalar arasındaki sözleşmelerin ve kullanıcıya gösterilen durumların tutarlı hale gelmesidir.
 
-Web sitesi şu anda tanıtım ve hesap açma işini yapıyor. 360 Labs ürün, işletme, destek, posta ve paket yönetiminin bir bölümünü sağlıyor. Masaüstünde geniş bir operasyon arayüzü bulunuyor. Bir ekranın açılması, arkasındaki finansal veya dağıtık işlemin doğrulandığı anlamına gelmiyor.
+Web sitesi şu anda tanıtım ve hesap açma işini yapıyor. Masaüstünde geniş bir operasyon arayüzü bulunuyor. Bir ekranın açılması, arkasındaki finansal veya dağıtık işlemin doğrulandığı anlamına gelmiyor.
 
 ## İncelemenin kapsamı ve kanıt düzeyi
 
@@ -37,7 +36,6 @@ Web sitesi şu anda tanıtım ve hesap açma işini yapıyor. 360 Labs ürün, i
 
 İncelenen ortamlar:
 
-- `360labs`: çalışan Rust uygulaması, `http://localhost:3600`.
 - KASAM360 web: `http://localhost:3000`, açık Google hesabı oturumu.
 - KASAM360 desktop: açık, yerel Tauri uygulaması, arayüz sürümü `0.2.0`.
 - KASAM360 hesap/bulut API: kaynak incelemesi; yerel servis 4000 portunda açık.
@@ -52,31 +50,23 @@ Derleme, tam otomatik test paketi, fiziksel yazıcı, ikinci cihaz, gerçek ağ 
 
 | No | Öncelik | Bulgu | Kanıt ve etkisi |
 |---|---|---|---|
-| B01 | P0 | Paket → web → satın alma → lisans zinciri tamamlanmamış. | Ekran/Kaynak: Labs paket listesi boş. Web abonelik ekranı sabit “Yakında”; hesap ekranında da aynı ifade var. Webde paket kataloğu veya satın alma akışı yok. |
 | B02 | P0 | Çalışan masaüstü bulutla eşit değil. | Ekran: Ayarlar → Bu Cihaz → Cihaz Bağlantıları altında “Lisans reddedildi · 2 işlem bekliyor” ve “Bulut bu lisans anahtarını reddetti.” görüldü. Bu gözlem veri kaybını kanıtlamaz; bulut aktarımının tamamlanmadığını gösterir. |
-| B03 | P0 | Lisans zorunluluğu varsayılan olarak açık değil. | Kaynak: `licenseStore.ts` yalnız `VITE_LICENSE_ENFORCED === 'true'` olduğunda lisansı zorunlu tutuyor. Değişken yoksa paket kesişimi atlanıyor. Ekranda Labs hesabı paketsizken POS açık. Üretim derlemesinin bu açıdan doğrulandığına dair kanıt yok. |
 | B04 | P0 | Lisans bitişi için web vaadi ile masaüstü davranışı çelişiyor. | Web: açık adisyon kapatma, rapor, yedek ve dışa aktarma açık kalacak deniyor. Kaynak: lisans zorunluyken `App.tsx` kullanılamayan lisansı tüm uygulamayı örten `LicenseGate` ile durduruyor. Ayrı salt okunur/kapanış erişimi görünmüyor. |
 | B05 | P0 | Paket hakları tüm erişim yollarında aynı şekilde uygulanmıyor. | Kaynak: KDS menü görünürlüğü özellik bayrağına bağlı; F3 geçişi ve ana içerikte KDS açılması aynı kontrolü taşımıyor. Salon ve Cari girişleri de ortak paket erişim kapısından geçmiyor. Paket kapalı senaryoları ayrıca çalıştırılmalı; mevcut paketsiz ortamda bu bir kaynak bulgusudur. |
 | B06 | P0 | Güncelleme ve dağıtım yapılandırması tamamlanmamış. | Kaynak: NSIS hedefi var; updater açık anahtarı `YOUR_UPDATE_PUBLIC_KEY_BASE64`. `lib.rs` içindeki eklenti kaydında updater başlatılması bulunmadı. İmzalı kurulum/güncelleme testi yapılmış sayılmaz. |
-| B07 | P1 | Çalışan 360 Labs ile kaynak dosyalar aynı sürüm değil. | Dosya/süreç: exe 05.11.2026 03:14, süreç başlangıcı 03:14; `pages.rs` ve `variants.rs` değişiklikleri 11:01. Kaynakta bulunan Hesabım bağlantısı ve ödeme eşlemesindeki Paket alanı incelenen çalışan ekranda görünmüyor. |
 | B08 | P1 | Vardiya durumu ekranlar arasında çelişiyor. | Ekran: sol menü sürekli “Vardiya kapalı”; Kasa → Defter “Vardiya Açık”; Yönetim → Pano da açık gösteriyor. Birden fazla gezinmeden sonra tekrar görüldü. Kök neden bu incelemede kesinleştirilmedi. |
 | B09 | P1 | Bulut hatası ortak uyarı akışına taşınmıyor. | Ekran: bulut lisans reddi mevcutken Pano “Şu an bekleyen iş yok” ve yerel eşitleme “Hazır” gösteriyor. Kaynak: sol menü eşitleme göstergesi yerel ağ durumunu izliyor; bulut hatası ayrı ayar ekranında. |
 | B10 | P1 | Paket modeli satış kataloğu ihtiyacını karşılamıyor. | Ekran/Kaynak: paket formu ad, cihaz limiti ve özelliklerden oluşuyor. Fiyat, para birimi, dönem, yayımlanma durumu ve müşteri açıklaması burada yok. Ödeme varyant eşlemesi ayrı; web için ortak ticari katalog bulunmuyor. |
-| B11 | P1 | Ödeme test ortamı akışı eksik. | Kaynak: Labs `billing.rs` test modundaki abonelik olaylarını doğrudan atlıyor. Bu davranış üretim verisini korur; ancak mevcut uç üzerinden sağlayıcının test olayıyla paket/lisans etkinleşmesini doğrulamak mümkün değil. Ayrı test ortamı sözleşmesi gerekli. |
 | B12 | P1 | Web hesabı işletme yönetim paneli değil. | Ekran: profil, hesap silme, çıkış ve destek bağlantısı var. İşletme/cihaz listesi, paket, lisans bitişi, ödeme geçmişi, kurulum indirme ve etkinleştirme durumu yok. Google girişinden sonra kullanıcı hizmeti kullanmaya yönlendirilmiyor. |
 | B13 | P1 | QR menü işlevi kullanıcı yoluna bağlı görünmüyor. | Kaynak: `QrMenuPanel` bileşeni var; kaynak taramasında bileşenin başka bir ekran tarafından kullanıldığı bulunmadı. Gezilen Menü/Ayarlar içinde QR menü girişi görülmedi. Web bunu mevcut işlev olarak sunuyor. |
 | B14 | P1 | Stok sayımı için görünür işlem yolu eksik. | Ekran: stok sekmeleri Mevcut Stok, Reçeteler, Zayiat ve Fire, Hareketler. Sayım başlatma yolu görülmedi. Kaynakta eski sayım paneli silinmiş; hareket türünde sayım hâlâ var. Web özellik sayfasında sayım mevcut deniyor. |
-| B15 | P1 | Merkezi konsol işletmenin operasyon sağlığını bir araya getirmiyor. | Ekran: Labs işletme ayrıntısında hesap, abonelik, cihaz ve olay geçmişi var. Son bulut aktarımı, bekleyen işlem, yedek sağlığı, istemci sürümü ve çözülemeyen çakışmaların ortak görünümü yok. |
-| B16 | P1 | Bildirimler yalnız sınırlı bir olay grubunu kapsıyor. | Kaynak: Labs bildirim sunumu yeni destek, müşteri devam mesajı ve doğrulama durumlarına odaklı. Ödeme hatası, lisans bitişi, cihaz sınırı, yedek/bulut arızası için ortak yaşam döngüsü görülmedi. |
 | B17 | P2 | Veri olmayan menü analizi teknik hata gibi sunuluyor. | Ekran: Pano “Menü analizi okunamadı” ve “BCG icin en az bir urunun maliyeti bilinmeli” uyarısı gösteriyor. Kullanıcıya hangi ürünün maliyetini tamamlayacağı söylenmiyor. |
 | B18 | P2 | Giriş yapılmış web kullanıcısına hâlâ Giriş/Kayıt menüsü gösteriliyor. | Ekran/Kaynak: Hesabım açıkken başlık aynı; kayıt sayfası da açılabiliyor. `SiteHeader` oturum durumuna göre menü değiştirmiyor. |
 | B19 | P2 | Yükleme ile boş durum bazı ekranlarda ayrışmıyor. | Ekran/Kaynak: yedek sayfası ilk anda “Henüz yok / Klasör: Okunamadı” gösterdi; yükleme bitince yedekler geldi. Gerçek yedek arızası saptanmadı; ilk gösterim yanıltıcı. |
 | B20 | P2 | Uzun ürün formunda temel işlemler ilk görünümün dışında kalıyor. | Ekran: yaklaşık 1200×800 pencerede Yeni Ürün formunun Vazgeç/Oluştur düğmeleri alt görünür alan dışında. Üstte Ürünler ile geri dönüş çalışıyor. Dar ekran tasarımında kaydetme/geri dönüş düzeni gözden geçirilmeli. |
 | B21 | P1 | Hesap silme, lisans ve işletme verisi birlikte ele alınmalı. | Kaynak: hesap silme sonrası lisans anahtarları, cihaz kayıtları ve bulut işletme verisi temizleniyor. Hesap ve işletme veritabanları arasında tek transaction yok. Kullanıcı ekranındaki kısa silme açıklaması bu kapsamı anlatmıyor. Silme ve yarım kalmış temizleme senaryoları denenmedi. |
-| B22 | P1 | MASTER yönlendirmesi hedef yönetim konsoluyla tamamlanmamış. | Kaynak: masaüstü MASTER için “Platform hesabı” açıklaması ve Çıkış düğmesi gösteriyor; 360 Labs’a yönlendirme yok. Proje kuralındaki doğrudan platform paneli akışı sağlanmıyor. |
 | B23 | P0 | LAN bölünmesinde ada yazması, aynı siparişin çift tahsilatını baştan engelleyen politika değildir. | Ek kaynak kontrolü, 6 Kasım: `lan_sync/write_tx.rs` otorite/çoğunluk kaybında ada commit'ine geçiyor; `merge.rs` aynı sipariş üzerindeki iki taraflı değişikliği sonradan `ORDER_CONFLICT` olarak sınıflandırıyor. Sonradan çakışma göstermek iki gerçek tahsilatı önlemez. Fiziksel iki cihazla yeniden üretim yapılmadı. Yeni planda internet kesintisi ile LAN bölünmesi ayrıldı ve üretim için tek işlem otoritesi önerildi. |
 
-## 360 Labs: ekran bazlı değerlendirme
 
 | Ekran | Yapılan kontrol | Mevcut durum / eksik |
 |---|---|---|
@@ -117,14 +107,12 @@ Mevcut görsel tasarım yeni sitenin referansı olarak alınmamalı. Aşağıdak
 | Şifremi unuttum `/sifremi-unuttum` | Ekran/Aksiyon | Boş e-posta gönderimi engelleniyor. Gerçek kurtarma e-postası gönderilmedi. Google hesabı ile parola hesabı ayrımı ürün akışında anlaşılır olmalı. |
 | Şifre yenile `/sifre-yenile` | Ekran/Aksiyon | Tokensız bağlantı “geçersiz veya süresi dolmuş” mesajı ve yeni bağlantı iste yolunu gösteriyor. Geçerli bağlantıyla parola değiştirilmedi. |
 | Hesabım `/hesabim` | Ekran/Kaynak | Google hesabı, profil, çıkış, silme ve destek mevcut. Paket ve cihaz yönetimi yok. Boş işletme adıyla hesap kullanılabiliyor; kurulumun tamamlanma durumu gösterilmiyor. |
-| Destek `/destek` | Ekran/Aksiyon | Yeni talep formu ve boş talepler listesi açılıyor. Boş form gönderimi engellendi. Talep → Labs bildirimi → cevap → müşterinin cevabı görmesi zinciri gönderim yapılmadığı için bekliyor. |
 | Gizlilik `/gizlilik` | Ekran | Hesap ve sağlayıcı açıklamaları var. Yeni bulut işletme verisi, destek içeriği, cihaz verisi ve silme davranışıyla kapsam karşılaştırılmalı. Bu rapor metnin hukuken yeterli olduğunu söylemez. |
-| KVKK `/kvkk` | Ekran | Hesap verisi ve silme açıklaması var. MongoDB işletme verisi, yerel kayıtlar, yedekler ve denetim kaydının yaşam döngüsü tek açıklamada tutarlı olmalı. |
 | Kullanım şartları `/kullanim-sartlari` | Ekran | Erken erişim ve ödeme/indirme olmadığı açıkça yazıyor. Ücretli hizmet başladığında mevcut metin bu akışı anlatmayacak. |
 | İade `/iade` | Ekran | Şu an ödeme alınmadığını söylüyor. Gerçek iade başvurusu, durum takibi ve abonelik üzerindeki etki yok. |
 | Bulunamadı ekranı | Kaynak | `not-found.tsx` var; rastgele URL ve kurtarma bağlantıları bu turda denenmedi. |
 
-Webde eksik müşteri yolları: paket seçimi, ödeme dönüşü/başarısızlığı, abonelik yönetimi, lisans/cihazlar, uygulama indirme ve kurulum yönlendirmesi, işletme seçimi, bildirim merkezi. Bunlar yalnız yeni görsel tasarımla çözülmez; Labs ve API karşılıkları da gerekir.
+Webde eksik müşteri yolları: paket seçimi, ödeme dönüşü/başarısızlığı, abonelik yönetimi, lisans/cihazlar, uygulama indirme ve kurulum yönlendirmesi, işletme seçimi, bildirim merkezi.
 
 ## Desktop: ekran bazlı değerlendirme
 
@@ -173,32 +161,23 @@ Tüm ana modüller açık kullanıcı oturumuyla dolaşıldı. Bu tur farklı pe
 | Akış | Bugün doğrulanan | Eksik doğrulama / bağlantı |
 |---|---|---|
 | Google hesabı → web hesabı | Açık Google oturumu Hesabım ekranında tanınıyor. | Yeni giriş, iptal, hesap birleştirme, oturum süresi sonu. |
-| Web hesabı → Labs işletme listesi | Aynı kullanıcı Labs listesinde görünüyor. Kaynakta hesap eşitleme köprüsü var. | Yeni kayıt oluşturup görünme gecikmesini, hata ve tekrar denemeyi ölçmek. |
-| Labs paket → web fiyat/özellikler | Paket formu mevcut. | Kataloğun webde tüketilmesi yok; fiyat ve yayın modeli eksik. |
 | Ödeme → abonelik → lisans | Kaynakta webhook, varyant eşlemesi ve lisans süresi güncellemesi var. | Checkout, test olayları, tahsilat doğrulaması, iptal/iade/yenileme ve müşteri görünümü. |
-| Labs lisans → API → masaüstü | Kaynakta imzalı belge ve cihaz limiti yolu var. | Mevcut hesapta paket yok; gerçek etkinleştirme zinciri gösterilemedi. |
 | Özellik kapatma → desktop | Bayrak deposu ve bazı bileşen kontrolleri var. | Menü, kısayol, açık ekran ve backend komutlarının tamamında tutarlı engelleme. |
 | Desktop → bulut → yeni cihaz | Kaynakta kuyruk ve geri yükleme var. | Mevcut ortam bulut lisans reddinde; aktarım ve ikinci cihaza dönüş doğrulanamadı. |
-| Web destek → Labs → müşteriye yanıt | Her iki tarafta ekranlar; API köprüsü mevcut. | Yeni talep/yanıt gönderimi, bildirim, sahiplik, okunma ve kapanış. |
 | Lisans süresi dolması → veri erişimi | Web vaadi ve kapı kodu okunabildi. | Tek bir davranış kararı ve bitmiş abonelikle kapanış/rapor/yedek testi. |
-| Hesap silme → cihaz/bulut/Labs | Kaynakta temizleme ve Labs hesap yansıtma var. | Aktif abonelik, açık cihaz, yerel kayıt, yedek ve yarım kalan temizleme senaryoları. |
 
-## Veri sahipliği ve MongoDB
 
 Mevcut kaynakta görülen ayrım:
 
 | Veri | Mevcut sahibi | İnceleme sonucu |
 |---|---|---|
-| Kullanıcı, oturum, doğrulama, masaüstü lisans anahtarı | KASAM360 API / MongoDB hesap veritabanı | `kasam360_account` varsayılan adı; yapı kaynakta mevcut. Atlas yönetim ayarları denetlenmedi. |
-| İşletme eşitleme kaydı, satırlar, cihaz imleçleri | KASAM360 API / MongoDB işletme veritabanı | `kasam360_business` varsayılan adı. Kullanıcı başına tenant tekilliği var; çok işletme hedefiyle birlikte değerlendirilmesi gerekir. |
-| Ürünler, paketler, özellikler, işletme yansımaları, abonelik/lisans, destek | 360 Labs / SQLite | `data/360labs.sqlite`. MongoDB kurulmuş olması bu verinin otomatik taşındığı anlamına gelmiyor. |
 | Satış ve yerel işletme kayıtları | Desktop / SQLite | Çevrimdışı çalışmanın yerel kaynağı; bulut aktarımı ayrı süreç. |
 
-Bu rapora dayanarak ek veritabanı açmak için somut bir gereksinim çıkmadı. Önce hesap, işletme, kiracı, şube, cihaz, paket ve abonelik kimliklerinin ilişkisi kesinleştirilmeli. Labs’ın mevcut SQLite yapısının üretimde nasıl barındırılacağı ve yedekleneceği ayrıca karara bağlanmalı. Kaç küme veya veritabanı gerektiği, bu sahiplik ve test/üretim ayrımından sonra belirlenebilir.
+Bu rapora dayanarak ek veritabanı açmak için somut bir gereksinim çıkmadı. Önce hesap, işletme, kiracı, şube, cihaz, paket ve abonelik kimliklerinin ilişkisi kesinleştirilmeli. Kaç küme veya veritabanı gerektiği, bu sahiplik ve test/üretim ayrımından sonra belirlenebilir.
 
 ## Uyarı sistemi için saptanan boşluklar
 
-Bugün Labs bildirimleri, desktop işlem bildirimleri, Pano uyarıları ve yerel/bulut eşitleme durumları birbirinden ayrı. Web hesap alanında ortak bildirim kutusu yok.
+Web hesap alanında ortak bildirim kutusu yok.
 
 Eksik kapsamın somut örnekleri:
 
@@ -218,7 +197,6 @@ Bu liste tamamlanmış test iddiası değil; mevcut rapordan çıkan açık kabu
 | Alan | Gerekli sonuç |
 |---|---|
 | Sürüm eşitliği | Test edilen ekranlar ile kaynak commit/derleme kimliği eşleşmeli. |
-| Paket | Labs’ta paket değişikliği webde doğru fiyat/özellik ve masaüstünde doğru erişim üretmeli. |
 | Ödeme | Başarılı, başarısız, tekrarlı ve sırası değişmiş bildirimler; yenileme, iptal, iade ve test ortamı doğrulanmalı. |
 | Lisans | Paket yok, aktif, tolerans, bitmiş, engelli ve cihaz limiti durumları; çevrimdışıyken davranış ve rapor/yedek erişimi doğrulanmalı. |
 | Yetkiler | OWNER, MANAGER, CASHIER, WAITER, KITCHEN ve MASTER ile ekran/kısayol/komut erişimi ayrı ayrı denenmeli. |
@@ -226,12 +204,11 @@ Bu liste tamamlanmış test iddiası değil; mevcut rapordan çıkan açık kabu
 | Stok | Gerçek FIFO lotları, reçete, kısmi tahsilatta tek düşüm, iptal/fire ve sayım mutabakatı doğrulanmalı. |
 | Dayanıklılık | İnternet kesintisi, yerel ağ bölünmesi, cihaz kapanması, yeniden katılma ve çözülemeyen çakışma senaryoları çalıştırılmalı. |
 | Kurtarma | Yedekten temiz kurulum ve buluttan başka cihazda dönüş, kayıt sayısı/tutar mutabakatıyla doğrulanmalı. |
-| Destek | Web talebi Labs’a düşmeli; yetkili yanıt müşteriye dönmeli; bildirim/okunma/kapanış tutarlı olmalı. |
 | Kurulum/güncelleme | Temiz Windows cihazında imzalı kurulum; sürüm yükseltme; veri korunması; başarısız güncelleme ve geri dönüş denenmeli. |
 | Mobil | Desktop ekranlarını kopyalamadan önce dokunma alanı, küçük ekran, sanal klavye, arka plan/kapanma, yerel veri ve cihaz eşitleme sınırları doğrulanmalı. |
 | Mağaza hazırlığı | Mobil paket kimlikleri, imza, dağıtım, satın alma/lisans ilişkisi ve mağazaya özgü teslim gereksinimleri ayrı çalışma olarak ele alınmalı. Bu incelemede mağaza kuralları araştırılmadı. |
 
-Çalışma sırası açısından ilk çözülmesi gerekenler sürüm eşitliği, paket/lisans sözleşmesi ve bulut reddidir. Ardından web müşteri yolculuğu ile Labs yönetim işlemleri birlikte tamamlanabilir. Masaüstünün finansal ve çok cihazlı kabul testlerinden sonra mobil uyarlama ve yayın hazırlığına geçilmesi, mevcut kopuklukların yeni istemciye taşınmasını önler.
+Çalışma sırası açısından ilk çözülmesi gerekenler sürüm eşitliği, paket/lisans sözleşmesi ve bulut reddidir. Masaüstünün finansal ve çok cihazlı kabul testlerinden sonra mobil uyarlama ve yayın hazırlığına geçilmesi, mevcut kopuklukların yeni istemciye taşınmasını önler.
 
 ## Kaynak dayanakları
 
@@ -243,11 +220,7 @@ Aşağıdaki dosyalar uygulama davranışını karşılaştırmak için okundu; 
 - [Sol menü vardiya/özellik görünümü](<C:/Dev/kasam360/desktop/src/features/shell/SidebarNav.tsx:20>) ve [yerel eşitleme göstergesi](<C:/Dev/kasam360/desktop/src/features/shell/SyncStatusChip.tsx:21>).
 - [Bulut durum ekranı](<C:/Dev/kasam360/desktop/src/features/patron/settings/CloudSyncSettings.tsx:37>) ve [yedek yükleme/boş durumları](<C:/Dev/kasam360/desktop/src/features/patron/BackupPanel.tsx:47>).
 - [Stok sekmeleri](<C:/Dev/kasam360/desktop/src/features/stock/StockHub.tsx:9>) ve [QR menü bileşeni](<C:/Dev/kasam360/desktop/src/features/patron/QrMenuPanel.tsx:18>).
-- [İmzalı lisans üretimi](<C:/Dev/kasam360/backend/api/src/license.ts:105>) ve [masaüstü lisans durum hesabı](<C:/Dev/kasam360/backend/src/services/license.rs:118>).
 - [Kurulum/güncelleme yapılandırması](<C:/Dev/kasam360/backend/tauri.conf.json>) ve [uygulama eklenti başlatma](<C:/Dev/kasam360/backend/src/lib.rs:103>).
-- [MongoDB sahiplik, indeks ve temizleme yolları](<C:/Dev/kasam360/backend/api/src/lib/mongo.ts>) ve [hesap silme sonrası işlem](<C:/Dev/kasam360/backend/api/src/lib/auth.ts:70>).
-- [Labs paket modeli](<C:/Dev/360labs/src/packages.rs:24>), [ödeme olayları](<C:/Dev/360labs/src/billing.rs:107>) ve [ödeme varyant eşlemesi](<C:/Dev/360labs/src/variants.rs>).
-- [Labs bildirim kapsamı](<C:/Dev/360labs/src/notifications.rs:15>), [menü kabuğu](<C:/Dev/360labs/src/pages.rs:27>) ve [hesap köprüsü](<C:/Dev/360labs/src/customer_accounts.rs>).
 - Ek kaynak kontrolü: [yerel yazma ve adaya geçiş](<C:/Dev/kasam360/backend/src/services/lan_sync/write_tx.rs>), [ada birleşimi ve sipariş çakışması](<C:/Dev/kasam360/backend/src/services/lan_sync/merge.rs>) ve [stok lot düzeltmesi](<C:/Dev/kasam360/backend/src/services/lan_sync/merge_stock.rs>). Bu yolların yeni politika ve maliyet mutabakatı C07/C09/Q05 kapsamında doğrulanacak.
 
 Bu raporda görülen boş listeler, ilgili modülün hiç uygulanmadığını tek başına kanıtlamaz. Kaynakta bulunan fakat çalıştırılmayan yollar da başarıyla test edilmiş sayılmaz. Bulguların bu iki sınır korunarak ele alınması gerekir.
@@ -276,8 +249,8 @@ Genel değerlendirme: masaüstünün yapay/şablon hissinin başlıca nedeni faz
 
 Yeniden yazımda korunacak davranışlar: ortak bileşen yaklaşımı, en az 48px hedef, toast tekrarlarının gruplanması, odak/fare üzerindeyken sürenin durması, doğru modal odak yönetimi, `prefers-reduced-motion` ve kısa işlevsel animasyonlar. Bunların varlığı eski frontend'i koruma kararı değildir. Kullanıcı yeni frontend istiyor; bu kazanımlar yeni tasarıma taşınacak, doğrulanmış backend iş kuralları gereksiz yere yeniden yazılmayacak.
 
-360 Labs'ın görsel sorunu farklı: tablo/form ağırlıklı teknik yönetim hissi, boş ekranlarda sonraki adımın zayıf olması ve ticari/operasyonel özetin eksikliği. Konsol için gösterişli hareketten önce işletme durumu, sorun ve yapılacak işlem sırası netleşmeli.
+Konsol için gösterişli hareketten önce işletme durumu, sorun ve yapılacak işlem sırası netleşmeli.
 
 Mevcut site teknik vaat ve uzun anlatım ağırlıklı; gerçek ürün kanıtı, paket karşılaştırması ve hizmete başlama yolu zayıf. Webin sıfırdan frontend tasarımı, hesap/satın alma/abonelik akışları ve SEO/GEO işleri artık bağlı uygulama planının kapsamındadır. Görsellik, dönüşüm, içerik bulunabilirliği ve performans ayrı ölçülür. Bu gözlem kaydı SEO/GEO denetimi veya sıralama/görünürlük garantisi değildir.
 
-Kontrol çerçevesi: [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md). Form hatalarının alan yanında gösterilmesi, odak davranışı ve azaltılmış hareket desteği açısından kullanıldı; estetik değerlendirmeler ekranlara ilişkin tasarım yargısıdır.
+Form hatalarının alan yanında gösterilmesi, odak davranışı ve azaltılmış hareket desteği açısından kullanıldı; estetik değerlendirmeler ekranlara ilişkin tasarım yargısıdır.

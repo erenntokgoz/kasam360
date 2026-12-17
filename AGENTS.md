@@ -12,8 +12,7 @@
   - `backend/`: Rust + Tauri 2 + SQLite (sqlx) + Argon2id. Yüksek güvenlikli çekirdek motor.
   - `desktop/`: React 18 + Vite + TypeScript + Tailwind CSS v4 + Zustand + Lucide Icons. Yeni ortak tasarım sistemi (bölüm 4).
   - `web/`: Next.js + TypeScript + Tailwind CSS v4 + GSAP tanıtım sitesi ve müşteri portalı. Üyelik, paket seçimi, satın alma, abonelik ve cihaz yönetimi akışlarını içerir; ortak tasarım ilkeleri bölüm 4’tedir. Dosya adlarında çerçevenin zorunlu kıldığı `page.tsx`, `layout.tsx` gibi adlar istisnadır.
-  - `backend/api/`: Hono + TypeScript API servisi. Üyelik, mail, lisans ve bulut eşitleme buradadır (MongoDB Atlas: hesap kümesi ve işletme kümesi); ticari kayıt otoritesi 360 Labs ile sürümlü sözleşmeler üzerinden haberleşir.
-  - `../360labs/`: Platform yönetim konsolu; ürün, paket, abonelik, ödeme, cihaz hakları ve destek yönetimi.
+  - `api/`: Planlanan .NET + EF Core + SQL Server bulut API; sözleşme için bkz. docs/contracts/cloud-api-endpoints.md.
   - `docs/`: Güncel uygulama planı, inceleme kanıtları ve teknik belgeler. Giriş noktası [ana plan](docs/uygulama-tamamlama-plani.md).
 
 ---
@@ -72,15 +71,15 @@
 ## 4. FRONTEND TASARIM VE DENEYİM İLKELERİ
 
 - Defter, adisyon kâğıdı, el yazısı, kareli yüzey ve kalemle çizilmiş düğme teması kullanılmaz. Bu karar finansal audit/cari kayıt modelini değiştirmez.
-- Web, desktop ve Labs frontend’leri yeni tasarımla yeniden kurulacaktır. Test edilmiş backend iş kuralları ve IPC sözleşmeleri korunur; eksikler kanıtlı testlerle tamamlanır.
+- Web ve desktop frontend’leri yeni tasarımla yeniden kurulacaktır. Test edilmiş backend iş kuralları ve IPC sözleşmeleri korunur; eksikler kanıtlı testlerle tamamlanır.
 - Görsel ve davranış şartnamesi [tasarım planıdır](docs/tasarim-ve-deneyim-plani.md). Renkler semantik token'lardan gelir; eski `.paper/.sheet` sınıfları hedef tasarım değildir. Önerilen palet somut örnek ekranlarla değerlendirilir.
-- Web ürün anlatımı ve dönüşüme, desktop hızlı operasyona, Labs yoğun kayıt ve sorun çözümüne göre düzenlenir. Aynı kart şablonu bütün ekranlara uygulanmaz.
+- Web ürün anlatımı ve dönüşüme, desktop hızlı operasyona göre düzenlenir. Aynı kart şablonu bütün ekranlara uygulanmaz.
 - Login, lock, kurulum, alt sekmeler, modal, drawer ve toastlar dahil tüm ekranlar kapsamdadır. Loading/empty/error/offline/unauthorized durumları ayrı tasarlanır; kritik hata geçici toast ile kaybolmaz.
 - Dokunmatik hedefler en az 48px; tutar ve saatler `tabular-nums`. Görünür etiket, klavye/odak yönetimi, yeterli kontrast, açık/koyu tema ve azaltılmış hareket desteği zorunludur.
 - Ortak NumberInput, PIN, onay ve dialog davranışları merkezi bileşenlerden gelir. Uzun formda işlem altlığı görünür; hata sonrası girilmiş veri korunur.
 - Kilit ekranında doğrulanan personelin oturumu açılır; önceki kullanıcının yetkisi taşınmaz. Ek cihaz mevcut işletmede ikinci OWNER oluşturmaz.
 - Mobil aynı marka ve iş kurallarını kullanır; desktop ekranlarını daraltarak kopyalamak yeterli değildir. Platform fizibilitesi ve gerçek cihaz kabulü gerekir.
-- HTML/CSS/istemci JS işlerinde (web, desktop, mobil, Labs paneli) önce `modern-web-guidance` skill'i ile güncel web API en iyi uygulaması aranır; görsel yön için `frontend-design` kullanılır.
+- HTML/CSS/istemci JS işlerinde (web, desktop, mobil) önce `modern-web-guidance` skill'i ile güncel web API en iyi uygulaması aranır; görsel yön için `frontend-design` kullanılır.
 
 ---
 
@@ -165,7 +164,7 @@ Her kod değişikliğinden sonra aşağıdaki doğrulama adımları eksiksiz ge�
 
 ## Güncel çalışma biçimi — 7 Kasım 2026
 
-Kullanıcı 7 Kasım 2026’da işi Claude’a tam devretti: Claude web, API, Labs, desktop ve başlatıcı dahil kalan listeyi yürütür; kanıtı yalnız execution-status.md’ye ekler. Mevcut değişiklikler korunur. Ortak kabul yapılmadan bütünleşik tamamlanma iddiasında bulunulmaz.
+Kullanıcı 7 Kasım 2026’da işi Claude’a tam devretti: Claude web, API, desktop ve başlatıcı dahil kalan listeyi yürütür; kanıtı yalnız execution-status.md’ye ekler. Mevcut değişiklikler korunur. Ortak kabul yapılmadan bütünleşik tamamlanma iddiasında bulunulmaz.
 
 İşler çalışan kullanıcı akışları halinde tamamlanır. Gerekli API, frontend ve test değişiklikleri aynı teslimde ele alınabilir; görev numarası veya eksik ilgisiz envanter tek başına ilerleme engeli değildir. Bir sabit, tip veya belge değişikliğinden sonra tur sonlandırılmaz; anlamlı akış tamamlanana veya kullanıcı girdisi gerektiren gerçek engel çıkana kadar devam edilir. Kısa ilerleme bilgisi vermek çalışmayı durdurma nedeni değildir.
 

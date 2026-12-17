@@ -18,26 +18,23 @@
 
 ## Q01 — Tekrarlanabilir başlangıç ve test ortamı
 
-Bağımlılık: yok; ilk görev. Dosyalar: yeni `docs/acceptance/baseline.md`, `docs/acceptance/fixtures.md`, gerekli test seed araçları (production'da çalışmaz).
+Bağımlılık: yok; ilk görev.
 
 - [ ] İki repo için branch/HEAD/dirty listesi, çalışan servis portları, exe/buildId, env isimleri ve DB şema sürümlerini kaydet; env **değerlerini/secret'ları** rapora koyma.
 - [ ] Kasam360'daki mevcut çok sayıdaki kullanıcı değişikliğini koru. Yeni dal/worktree gerekiyorsa bu değişikliklerin doğru bazda bulunduğunu doğrula; boş HEAD'den açılan worktree'nin güncel ürün olduğunu varsayma.
 - [ ] Mevcut kaynak/build ve şema durumunu kaydet; çalışan uygulama varsa kaynakla eşleşmesini doğrula. Servis çalışmıyorsa bunu açıkça yaz. Henüz bulunmayan ortak kontrat revision'ını Q01'de oluşturma; C01'in çıktısıdır.
-- [ ] Mevcut veri modelinde TEST_A/TEST_B için geçici ve tekrar kurulabilir fixture'lar hazırla; mevcut POS rollerini ve aktif/pasif personeli kapsa. Labs'ın mevcut yetkilerini kaydet; henüz uygulanmamış platform rolleri bu görevde istenmez. Mail için bellek içi sink, ödeme için dışarı çıkmayan sentetik olay yeterlidir. Reset yalnız test hedefiyle sınırlandırılır.
 - [ ] Mevcut testleri bir kez çalıştırıp sonucu kaydet. Önceden kırık testleri silme; dokunulan görev için nedeni/etkisi yaz. Test sayısını yükseltmek için implementation mirror test üretme.
 - [ ] Kabul: fixture kurma/çalıştırma komutları ve kapsamları kayıtlı; geçici veride izolasyon/tekrar kurma kanıtı var; gerçek mail/ödeme veya müşteri DB'sine yazma yok. Mevcut test hataları ve sürüm farkları açıkça kaydedilmiş. Aynı kalıcı DB'yi iki geliştiricinin paylaşması zorunlu değildir.
 
 ### Q01 sınırı ve ilerleme kararı — 6 Kasım 2026 düzeltmesi
 
-Q01 mevcut durumun ve güvenli yerel test araçlarının başlangıç kaydıdır. Henüz yapılmamış ürün özelliklerini ön koşul olarak istemez. Önceki metindeki ortak kontrat revision'ı, dört yeni Labs rolü ve gerçek sağlayıcı sandbox şartlarının Q01'e bağlanması bağımlılık döngüsü yaratıyordu; yukarıdaki kapsam bunun yerine geçer.
+Q01 mevcut durumun ve güvenli yerel test araçlarının başlangıç kaydıdır. Henüz yapılmamış ürün özelliklerini ön koşul olarak istemez.
 
 | Açık iş | Tamamlanacağı görev | Q01/C01 başlangıcını engeller mi? |
 |---|---|---|
 | Ortak API/IPC şeması, revision ve tüketici uyumu | C01; kimlik/üyelik kısmı C02 | Hayır; C01 bunları üretir |
-| Labs billing/auditor rolleri ve fixture'ları | C11/L08; Q03 kabulü | Hayır; mevcut rollerle başlangıç kaydı yeterli |
 | Gerçek ödeme sağlayıcısı sandbox'ı | C04; Q02 ticari kabul | Hayır; ilgili entegrasyon kabulünü engeller |
 | SMTP teslim/başarısızlık doğrulaması | L07/R03; ilgili destek akışları | Hayır; Q01'de bellek içi sink kullanılabilir |
-| Labs ayrı süreç, migration ve HTTP sağlık kabulü | L01/L10; migration güvenliği C12 | Hayır; o süreç testi yapılmış sayılmaz |
 | Paylaşılan staging/kabul ortamı | R03; Q02–Q06 ihtiyaçlarına göre | Hayır; tekrar kurulabilir yerel ortam başlangıç için yeterli |
 | Satış/vergi/tahsilat/vardiya fixture'larının genişletilmesi | C01 sözleşmesi sonrası C09/Q04 | Hayır; henüz uygulanmamış finans beklentisi uydurulmaz |
 
@@ -65,16 +62,13 @@ ID'ler üretim kuralına uygun prefixed ULID'dir; tabloda TEST_A gibi adlar yaln
 
 Bağımlılık: C02–C06, L03–L05, W02–W07, P02. Dosyalar: yeni `tests/acceptance/commercial-flow.spec.ts` veya seçilen test harness eşdeğeri; `docs/acceptance/commercial-results.md`.
 
-- [ ] **E01:** Labs taslak paket→yayın→web aynı revision/fiyat/limit→üye ol→TEST_A→quote→sandbox ödeme→web active→desktop aktivasyon→Labs cihaz 1/2. Her geçiş correlationId ile bağlı.
 - [ ] **E02:** Checkout dönüşü önce, webhook 60sn sonra. Önce pending, sonra active; tek abonelik ve tek provider ödeme. Sahte success URL entitlement vermez.
 - [ ] **E03:** Aynı webhook 5 kez ve eski iptal/aktif olay sırası ters. Beklenen provider son durumuyla aynı; çift hak/tahsilat yok; test olayı canlıyı etkilemez.
-- [ ] **E04:** Paket v2 yayınlanır, eski abone v1 kalır; dönem sonu değişikliği önizle; cihaz fazlası çözülmeden geçiş tamamlanmaz. Web/Labs/desktop aynı haklar.
 - [ ] **E05:** İptal, dönem sonu, ödeme aksaması, iade, manuel hak bitişi. Erişim C05/C06 tablosuyla aynı; rapor/export gerekli durumda erişilebilir.
-- [ ] Kabul: provider sandbox kaydı + Labs DB/olay + API cevabı + web/desktop ekranı birlikte kanıt. Bir ekranın “başarılı” yazması yeterli değildir.
 
 ## Q03 — Yetki, tenant ve lisans kabulü
 
-Bağımlılık: C06/C11, P01/P03, L08. Dosyalar: backend/API/Labs security test modülleri; yeni `docs/acceptance/access-matrix.md`.
+Bağımlılık: C06/C11, P01/P03, L08.
 
 - [ ] Altı POS rolü × operasyonlar: sipariş, tahsilat, iptal, iade, vardiya, mali rapor, maaş, stock, ayar. UI/menu/route/kısayol/doğrudan IPC için izin/ret matrisi.
 - [ ] Dört platform rolü × paket yayın, iade, manuel hak, cihaz iptali, mail gönder, iç not, ekip, secret. Doğrudan HTTP aynı ret sonucu; DB değişikliği yok.
@@ -102,7 +96,6 @@ Bağımlılık: C07/C12, P12, R01/R02; mobilde M04. Dosyalar: mevcut LAN/cloud/b
 - [ ] **O02:** LAN ayrışır→iki taraf aynı siparişi tahsil etmeye çalışır. Yalnız kayıtlı işlem otoritesi commit eder; diğer cihaz yeni tahsilat yapamaz. Yeniden bağlanınca aynı sonuç görünür. Ayrı legacy migration fixture'ında eski iki ada ödemesi/audit kayıtları korunarak açık mutabakata alınır; yeni akışta çift tahsilat sonrası uyarı yeterli kabul değildir.
 - [ ] **O03:** Süreç commit sonrası UI yanıtından önce kapanır; restart işlem durumunu opId üzerinden bulur. Lisans grace sınırı/clock rollback C06 ile aynı.
 - [ ] **O04:** Yeni boş cihazda gerçek yedek restore; tenant, şema, satır sayısı, ödeme/stock toplamı ve audit hash zinciri eşit. Bozuk/yanlış tenant yedek reddi; önceden mevcut DB korunur.
-- [ ] **O05:** Mongo hesap kümesi çalışır/işletme kümesi kesik; Labs kesik; provider geç; disk dolu; yazıcı offline. Her durumda hata doğru yüzeyde ve retry tekrar güvenli.
 - [ ] **O06:** İmzalı upgrade, imzasız update reddi, yarım migration. İndirilen dosya “başarı” sayılmaz; yeni sürüm açılır ve kayıtlar okunur.
 - [ ] Kabul: süreç/ağ/disk arızaları gerçekten uygulanmış veya hangi kısmının simüle edildiği açık; ölçülen kurtarma süresi ve veri sınırı kaydedilir. “Offline demo düğmesi” offline testi sayılmaz.
 
@@ -153,16 +146,14 @@ Komutlar belirtilen klasörde ayrı çalıştırılır; secret/env içeriği ç�
 | `kasam360/backend` | `cargo test --lib` | İlgili ve mevcut testler başarılı |
 | `kasam360/backend` | `cargo fmt --check` | Format farkı yok |
 | `kasam360/desktop` | `npm run test`, ardından `npm run build` | Vitest ve TS/Vite başarılı |
-| `kasam360/backend/api` | `npm run test`, ardından `npm run typecheck` | API testleri ve TS başarılı; build script'i varmış gibi çağırma |
 | `kasam360/web` | `npm run test`, ardından `npm run build` | Vitest ve Next build başarılı |
-| `360labs` | `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` | Repo target'ları doğrulanmış, test/lint/format başarılı |
 | Kabul harness | Kurulumda eklenen açık npm script'i | E01–E05 ve ilgili UI senaryoları; script yokken varmış gibi sonuç yazma |
 
 KASAM360 kod değişikliklerinde AGENTS'in zorunlu backend/frontend doğrulamaları eksiksiz uygulanır. Konu dışı mevcut başarısızlık bulunursa başlangıç kanıtıyla raporlanır; kontrol atlanarak yeşil teslim edilmez. Docs-only bu plan için ürün derlemesi gerekmez; belge bağlantıları, görev referansları ve içerik tutarlılığı doğrulanır.
 
 ## Güncel çalışma biçimi — 7 Kasım 2026
 
-Kullanıcı Claude’u sınırlı kalan haftalık kotasıyla yeniden dahil etti. Bu teslimde Claude yalnız herkese açık web sayfaları, ortak görsel kabuk ve SEO/erişilebilirlik düzeltmelerini yürütür; yeni tema başlatmaz. Codex cihaz aktivasyonu, V2 lisans ve tenant kapsamlı sync akışını backend/API, Labs ve desktop üzerinde tamamlar; bu teslim sırasında web dosyalarını değiştirmez. Claude hesap/auth/destek iş mantığına, backend/API, Labs, desktop, bağımlılık ve kilit dosyalarına dokunmaz. Ortak CSS değişikliklerinde hesap/auth/destek ekranlarının görsel kontrolü yapılır. Mevcut değişiklikler korunur. İlerleme tablosunun tek yazarı Codex; Claude teslim kanıtını kullanıcıya sunar. İki teslim sonrası ortak kabul yapılmadan bütünleşik tamamlanma iddiasında bulunulmaz.
+Kullanıcı Claude’u sınırlı kalan haftalık kotasıyla yeniden dahil etti. Bu teslimde Claude yalnız herkese açık web sayfaları, ortak görsel kabuk ve SEO/erişilebilirlik düzeltmelerini yürütür; yeni tema başlatmaz. Ortak CSS değişikliklerinde hesap/auth/destek ekranlarının görsel kontrolü yapılır. Mevcut değişiklikler korunur. İlerleme tablosunun tek yazarı Codex; Claude teslim kanıtını kullanıcıya sunar. İki teslim sonrası ortak kabul yapılmadan bütünleşik tamamlanma iddiasında bulunulmaz.
 
 İşler çalışan kullanıcı akışları halinde tamamlanır. Gerekli API, frontend ve test değişiklikleri aynı teslimde ele alınabilir; görev numarası veya eksik ilgisiz envanter tek başına ilerleme engeli değildir. Bir sabit, tip veya belge değişikliğinden sonra tur sonlandırılmaz; anlamlı akış tamamlanana veya kullanıcı girdisi gerektiren gerçek engel çıkana kadar devam edilir. Kısa ilerleme bilgisi vermek çalışmayı durdurma nedeni değildir.
 
@@ -184,7 +175,6 @@ Hız için gereksiz refactor, yeniden planlama, yeni rapor ve tekrarlı test ko�
 | B17/B19/B20 | D03/D05/D07, P07/P11/P12 görsel/durum kabulü |
 | B18 | W01/W03 header oturum testi |
 | B21 | C10/W09, silme/saklama/restore testleri |
-| B22 | P01/P03 MASTER sınırı ve Labs yönü |
 | B23 | C07, Q04/F02 ve Q05/O02; LAN bölünmesinde ikinci tahsilatın baştan reddi ve eski ada kayıtlarının korunması |
 
 Yeni bulunan hatalar eski B numaralarını yeniden kullanmaz; yeni bulgu kaydı açılır ve ilgili göreve bağlanır. Bu harita bütün hataların bilindiği iddiası değildir; envanter, negatif testler ve pilot ek eksikleri ortaya çıkarmak için vardır.
