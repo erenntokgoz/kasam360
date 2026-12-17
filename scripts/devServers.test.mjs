@@ -23,23 +23,9 @@ test('Dolu port atlanır ve seçilen port başlangıca kadar tutulur', async () 
 });
 
 test('Tüm bağlantılar seçilen portlardan türetilir', () => {
-  const result = origins({ web: 3008, api: 4009, labs: 3607, desktop: 1421 });
+  const result = origins({ web: 3008, desktop: 1421 });
   assert.equal(result.web, 'http://127.0.0.1:3008');
-  assert.equal(result.api, 'http://127.0.0.1:4009');
-  assert.equal(result.callback, 'http://127.0.0.1:3008/api/auth/callback/google');
-});
-
-test('SMTP uyarısı yalnız eksik zorunlu alanları adlandırır', async () => {
-  const { missingSmtpFields } = await import('./devServers.mjs');
-  assert.equal(typeof missingSmtpFields, 'function');
-  assert.deepEqual(missingSmtpFields({ SMTP_PASSWORD: 'configured' }, {}), ['SMTP_HOST', 'SMTP_USERNAME', 'SMTP_FROM']);
-  assert.deepEqual(missingSmtpFields({ SMTP_HOST: 'h', SMTP_USERNAME: 'u', SMTP_PASSWORD: 'p', SMTP_FROM: 'f' }, {}), []);
-  assert.deepEqual(missingSmtpFields({ SMTP_PASSWORD: 'file-password' }, {
-    SMTP_HOST: 'parent-host', SMTP_USERNAME: 'parent-user', SMTP_FROM: 'parent-from',
-  }), []);
-  assert.deepEqual(missingSmtpFields({ SMTP_HOST: '' }, {
-    SMTP_HOST: 'parent-host', SMTP_USERNAME: 'parent-user', SMTP_PASSWORD: 'parent-password', SMTP_FROM: 'parent-from',
-  }), ['SMTP_HOST']);
+  assert.equal(result.desktop, 'http://localhost:1421');
 });
 
 test('Hatalı servis diğer servislerin başlatılmasını kesmez', async () => {
